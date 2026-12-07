@@ -67,12 +67,37 @@ const W = {
 const ALT = {"w1":[null,[["Болгарские сплит-приседания с гантелями","2×12–16","dumbbell-bulgarian-split-squat","8–10 / нога"],["Сплит-присед с опорой","16–20","dumbbell-assisted-bulgarian-split-squat","10 / нога"],["Выпады с гантелями в ходьбе","2×16–20","lunge-walking","10 шагов / нога"]],[["Разгибание ног с гантелью (сидя на скамье)","12–16","dumbbell-leg-extension"],["Плие-присед с гантелью","30–32","dumbbell-sumo-squat"]],[["Жим гантелей лёжа","2×26–30","dumbbell-bench-press"],["Отжимания от пола","—",null,"максимум − 2"]],[["Разводка гантелей на наклонной","2×18–20","dumbbell-incline-chest-fly"]],[["Отведение ног в тренажёре","45","machine-hip-abduction","15"],["Ягодичный мост со штангой","старт 60","barbell-hip-thrust","10–12"]],[["Тяга штанги к подбородку","30","barbell-upright-row","12"],["Махи гантелями в наклоне","2×16–20","dumbbell-rear-delt-fly"]],[["Разгибание с канатом из-за головы","подбор","cable-rope-overhead-tricep-extension"],["Обратные отжимания от скамьи","—",null,"12–15"]],[["Махи гирей","16–20","kettlebell-swing","15"]],[["«Мёртвый жук»","—","dead-bug","10 / сторона"],["Жим Паллофа","подбор","band-pallof-press","10 / сторона"]]],"w2":[null,[["Тяга верхнего блока обратным хватом","55–57,5","underhand-pulldown"],["Подтягивания в гравитроне","−5 кг противовеса","machine-assisted-pull-up","6–8"]],[["Ягодичный мост со штангой","старт 60","barbell-hip-thrust","10–12"],["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Тяга нижнего блока узким хватом","55","machine-seated-cable-row","12"],["Тяга гантели одной рукой в наклоне","26–30",null,"10 / рука"]],[["Румынская тяга с гантелями (лёгкая)","2×20–24","dumbbell-romanian-deadlift"],["Ягодичный мост со штангой","старт 60","barbell-hip-thrust"]],[["Махи гантелями в наклоне","2×16–20","dumbbell-rear-delt-fly"]],[["Сгибание рук на нижнем блоке","подбор","cable-bar-curl","12"]],[["Прогулка фермера","2×28–32","kettlebell-farmers-carry","30 м"]],[["Планка на локтях","—","forearm-plank","40 с"],["«Мёртвый жук»","—","dead-bug"]]],"w3":[null,[["Гоблет-присед","32–36","dumbbell-goblet-squat"],["Выпады с гантелями в ходьбе","2×16–20","lunge-walking","10 шагов / нога"]],[["Румынская тяга с гантелями","2×24–28","dumbbell-romanian-deadlift","10"]],[["Тяга штанги к подбородку","30–32,5","barbell-upright-row","12"],["Махи гантелями в стороны","2×10–12","dumbbell-lateral-raise","12–15"]],[["Разгибание ног в тренажёре","35","machine-leg-extension","12"],["Сплит-присед с опорой","16–20","dumbbell-assisted-bulgarian-split-squat"],["Болгарские сплит-приседания с гантелями","2×12–16","dumbbell-bulgarian-split-squat","8–10 / нога"]],[["Плие-присед с гантелью","32–34","dumbbell-sumo-squat","12"]],[["Махи гантелями в стороны","2×10–12","dumbbell-lateral-raise","12–15"]],[["Разгибание ног в тренажёре","35","machine-leg-extension","12"],["Гоблет-присед","28–32","dumbbell-goblet-squat","12"]],[["Планка на локтях","—","forearm-plank","40 с"]]],"w4":[null,[["Тяга верхнего блока широким хватом","60","machine-pulldown","8–10"],["Тяга верхнего блока обратным хватом","55–57,5","underhand-pulldown","8–10"]],[["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"],["Отжимания от пола","—",null,"максимум − 2"]],[["Рычажная тяга сидя","85","machine-plate-loaded-row","10"],["Тяга гантели одной рукой в наклоне","26–30",null,"10 / рука"]],[["Сведение в тренажёре (бабочка)","27,5","machine-pec-fly"]],[["Обратная бабочка","10","machine-reverse-fly","15"]],[["Тяга штанги к подбородку","30","barbell-upright-row","12"]],[["Подъём гантелей на бицепс","2×12–14","dumbbell-curl"]],[["Разгибание рук на блоке (канат вниз)","подбор","cable-rope-pushdown"],["Обратные отжимания от скамьи","—",null,"12–15"]],[["Махи гирей","16–20","kettlebell-swing","15"]],[["Прогулка фермера","2×28–32","kettlebell-farmers-carry","30 м"],["Планка на локтях","—","forearm-plank","40 с"]]],"w5":[null,[["Присед с гантелями в опущенных руках","2×40",null],["Разгибание ног в тренажёре","37,5–40","machine-leg-extension","10"]],[["Жим гантелей лёжа","+2 кг к Т4","dumbbell-bench-press"]],[["Тяга верхнего блока широким хватом","60–62,5","machine-pulldown"],["Подтягивания в гравитроне","−5 кг противовеса","machine-assisted-pull-up","6–8"]],[["Ягодичный мост со штангой","+10 кг к Т3","barbell-hip-thrust"]],[["Тяга нижнего блока узким хватом","57,5–60","machine-seated-cable-row"],["Тяга гантели одной рукой в наклоне","28–32",null,"8 / рука"]],null]};
 const APP = 'https://ipvshu.github.io/workout/';
 // Упражнение с учётом замены
-function E(c, i) {
+function E0(c, i) {
   const b = W[c.w].ex[i]; const k = c.swap && c.swap[i];
   const a = k != null && ALT[c.w] && ALT[c.w][i] && ALT[c.w][i][k];
   if (!a) return b;
   const pre = (b[0].match(/^\d[ab] /) || [''])[0];
   return [pre + a[0] + ' ⇄', b[1], a[3] || b[2], a[1], b[4], a[2]];
+}
+
+// Лёгкий режим после короткого сна: в базовых (3+ подхода) на один подход меньше
+function E(c, i) {
+  const r = E0(c, i);
+  return c.mode === 'light' && r[1] >= 3 && !r[0].startsWith('🔥') ? [r[0], r[1] - 1, ...r.slice(2)] : r;
+}
+
+// Сон из health-digest (@healthdigestpasha_bot): GET /health с токеном отдаёт сон прошлой ночи
+const HEALTH_URL = 'https://134-209-255-190.sslip.io/health';
+async function sleepHint(env) {
+  if (!env.HEALTH_TOKEN) return null;
+  try {
+    const r = await fetch(HEALTH_URL, { headers: { Authorization: 'Bearer ' + env.HEALTH_TOKEN }, signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.ok ? j : null;
+  } catch { return null; }
+}
+function sleepMode(h) {
+  if (!h || h.sleep_h == null) return [null, ''];
+  const x = h.sleep_h, t = String(Math.round(x * 10) / 10).replace('.', ',');
+  if (x < 6) return ['light', `😴 Сон ${t} ч → лёгкий режим: в базовых на 1 подход меньше, веса −10%, до отказа не доводим.`];
+  if (x < 7) return ['hold', `😐 Сон ${t} ч → по плану, но вес сегодня не прибавляем.`];
+  return [null, `😴 Сон ${t} ч — работаем по плану.`];
 }
 
 /* ---------------- Telegram helpers ---------------- */
@@ -106,7 +131,7 @@ const dur = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 6
 const hkey = e => e[0].replace(/^\d[ab] /, '').replace(/ ⇄$/, '').replace(/\s*\((суперсет|тяжёлый|лёгкая)\)/g, '').replace(/ стоя$/, '').trim().toLowerCase();
 const range = e => { const m = String(e[2]).match(/(\d+)(?:\s*[–-]\s*(\d+))?/); return m ? [+m[1], +(m[2] || m[1])] : [null, null]; };
 // Двойная прогрессия: все подходы на верхней границе → +шаг; сильно не добрал → −шаг; иначе тот же вес и добираем повторы
-function recommend(e, h) {
+function recommend(e, h, mode) {
   if (!h || !h.L || !h.L.length) return null;
   const L = h.L.filter(x => x[0] != null || x[1] != null); if (!L.length) return null;
   const [lo, hi] = range(e), st = stepOf(e);
@@ -116,6 +141,7 @@ function recommend(e, h) {
     const at = L.filter(x => x[0] === wb && x[1] != null).map(x => x[1]);
     if (!hasR(e) || !at.length || lo == null) return { v: [wb, num(e[2])], tip: `тот же вес ${kg(wb)} кг` };
     const avg = at.reduce((a, b) => a + b, 0) / at.length;
+    if (at.every(r => r >= hi) && mode) return { v: [wb, hi], tip: `в прошлый раз все подходы на ${hi}+, но сон короткий — сегодня держим ${kg(wb)} кг` };
     if (at.every(r => r >= hi)) return { v: [Math.round((wb + st) * 10) / 10, lo], tip: `в прошлый раз все подходы на ${hi}+ — пробуй ${kg(wb + st)} кг на ${lo}` };
     if (avg < lo - 1) return { v: [Math.max(st, Math.round((wb - st) * 10) / 10), lo], tip: `повторы просели — сними до ${kg(Math.max(st, wb - st))} кг и сделай ${lo}–${hi} чисто` };
     return { v: [wb, Math.min(hi, Math.max(lo, at[0]))], tip: `тот же вес ${kg(wb)} кг, цель — ${hi === lo ? hi : lo + '–' + hi} повторов в каждом подходе` };
@@ -206,7 +232,7 @@ export class ChatState {
     else {
       const log = (c.log && c.log[c.i]) || [], cur = this.curVals(s);
       const fmtSet = (v, r) => fmtV(e, v, r) || esc(reps);
-      const h = s.hist && s.hist[hkey(e)], rec = recommend(e, h);
+      const h = s.hist && s.hist[hkey(e)], rec = recommend(e, h, c.mode);
       if (h && done === 0) {
         t += `\n📈 ${esc(h.d)}: ` + h.L.map(([v, r]) => fmtV(e, v, r).replace(/ кг × /, '×')).join(', ');
         if (rec) t += `\n💡 ${esc(rec.tip)}`;
@@ -246,8 +272,10 @@ export class ChatState {
     const c = s.cur, e = E(c, c.i); c.cv = c.cv || {}; c.log = c.log || {};
     if (!c.cv[c.i]) {
       const last = (c.log[c.i] || []).at(-1);
-      const rec = !last && recommend(e, s.hist && s.hist[hkey(e)]);
+      const rec = !last && recommend(e, s.hist && s.hist[hkey(e)], c.mode);
       c.cv[c.i] = last ? [last[0], last[1]] : rec ? [hasW(e) ? rec.v[0] : null, rec.v[1] ?? num(e[2])] : [num(e[3]), num(e[2])];
+      // лёгкий режим: стартовый вес −10%, с округлением до шага
+      if (!last && c.mode === 'light' && c.cv[c.i][0] != null) { const st = stepOf(e); c.cv[c.i][0] = Math.max(st, Math.round(c.cv[c.i][0] * 0.9 / st) * st); }
     }
     return c.cv[c.i];
   }
@@ -304,8 +332,9 @@ export class ChatState {
     if (d.startsWith('w:')) {
       const id = d.slice(2); if (!W[id]) return;
       await this.stopRest(s);
-      s.cur = { w: id, i: 0, sets: {}, fact: {}, log: {}, cv: {}, msg: null, restUntil: null, started: Date.now() };
-      return this.send(s, this.card(s, `🏋️ <b>${esc(W[id].t)}</b>\nНачинаем с разминки.`));
+      const [mode, sleepNote] = sleepMode(await sleepHint(this.env));
+      s.cur = { w: id, i: 0, sets: {}, fact: {}, log: {}, cv: {}, msg: null, restUntil: null, started: Date.now(), mode };
+      return this.send(s, this.card(s, `🏋️ <b>${esc(W[id].t)}</b>${sleepNote ? '\n' + sleepNote : ''}\nНачинаем с разминки.`));
     }
     if (!s.cur) return tg(this.env, 'sendMessage', { chat_id: s.chat, parse_mode: 'HTML', ...this.menu(s) });
     if (q.message.message_id !== s.cur.msg) s.cur.msg = q.message.message_id;
@@ -392,7 +421,7 @@ export class ChatState {
     if (!c) return tg(this.env, 'sendMessage', { chat_id: s.chat, parse_mode: 'HTML', ...this.menu(s) });
     const w = W[c.w];
     if (c.msg) await tg(this.env, 'editMessageReplyMarkup', { chat_id: s.chat, message_id: c.msg, reply_markup: { inline_keyboard: [] } }).catch(() => {});
-    const totalSets = w.ex.reduce((a, e) => a + e[1], 0);
+    const totalSets = w.ex.reduce((a, e, i) => a + E(c, i)[1], 0);
     const doneSets = Object.values(c.sets).reduce((a, b) => a + b, 0);
     this.saveHist(s);
     const took = dur(Date.now() - c.started);
