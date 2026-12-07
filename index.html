@@ -41,6 +41,16 @@
   .sets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
   .set{width:40px;height:40px;border-radius:20px;border:2px solid var(--hint);background:transparent;color:var(--text);font:inherit;font-weight:700}
   .set.done{background:var(--ok);border-color:var(--ok);color:#fff}
+  .mrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--bg2)}
+  .mfig{width:58px;height:116px;flex:0 0 58px}
+  .mfig .sil{fill:var(--hint);opacity:.28}
+  .mfig .tape{stroke:#ff7a1a;stroke-width:2.6;fill:none;stroke-linecap:round}
+  .mtxt{display:flex;flex-direction:column;gap:4px;font-size:14px}
+  .mtxt span{color:var(--hint);font-size:13px}
+  .min{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .min input{width:70px;padding:8px 6px;border-radius:8px;border:1px solid var(--bg2);background:var(--bg2);color:var(--text);font:inherit;text-align:center}
+  .min input::placeholder{color:var(--hint);opacity:.55}
+  .mdiff{font-size:13px;color:var(--hint)} .mdiff.down{color:var(--ok)} .mdiff.up{color:#e0603a}
   .srows{display:flex;flex-direction:column;gap:6px;margin-top:4px}
   .srow{display:flex;align-items:center;gap:8px}
   .srow input{width:62px;padding:8px 6px;border-radius:8px;border:1px solid var(--bg2);background:var(--bg2);color:var(--text);font:inherit;text-align:center}
@@ -95,6 +105,7 @@ const WARMUP = 'Дорожка 5 мин (уклон 8%, 5 км/ч), 10 вращ�
 const WORKOUTS = [
   { id:"p1", d:"2026-12-08", short:"Т1", title:"Низ · знакомство со штангой", focus:"вт 08.12 · 🎯 Знакомство со штангой: присед — начни с 50 кг и прибавляй по 5, пока 6–8 повторов идут чисто.",
     ex:[
+      {n:'📏', name:'Замеры', sets:1, reps:'5 мин', w:'—', rest:0, measure:true},
       {n:'🔥', name:'Разминка', sets:1, reps:'8 мин', w:'—', rest:0, warm:true, note:WARMUP},
       {"n":"1","name":"Присед со штангой в раме","sets":4,"reps":"6–8","w":"50–60","rest":150,"v":"barbell-high-bar-squat","note":"Штанга на трапециях, стопы на ширине плеч, носки чуть наружу. Садись до параллели бедра с полом, колени по линии носков, спина ровная. Ограничители рамы — чуть ниже нижней точки.","alt":[["Гоблет-присед","32–36","dumbbell-goblet-squat","8–10"],["Жим ногами сидя","100–120","machine-leg-press","10"]]},
       {"n":"2","name":"Жим ногами сидя (стопы ниже)","sets":3,"reps":"10–12","w":"90–110","rest":120,"v":"machine-leg-press","note":"Стопы в нижней части платформы на ширине таза — больше работает квадрицепс. Таз и поясница прижаты к спинке, колени в конце не «защёлкивай».","alt":[["Гоблет-присед","32–36","dumbbell-goblet-squat","10"]]},
@@ -131,6 +142,7 @@ const WORKOUTS = [
     cool:"Растяжка квадрицепса и задней поверхности бедра, «голубь», по 30 с на сторону." },
   { id:"p4", d:"2026-12-12", short:"Т4", title:"Верх · объём и спина", focus:"сб 12.12 · 🎯 Жим на объём 4×8 с паузой на груди. Конец первой недели — замерь талию.",
     ex:[
+      {n:'📏', name:'Замеры', sets:1, reps:'5 мин', w:'—', rest:0, measure:true},
       {n:'🔥', name:'Разминка', sets:1, reps:'8 мин', w:'—', rest:0, warm:true, note:WARMUP},
       {"n":"1","name":"Жим штанги лёжа — объём","sets":4,"reps":"8","w":"50–55","rest":150,"v":"barbell-bench-press","note":"🎯 Второй жим недели: легче и на 8 повторов, с паузой 1 с на груди, без отбива. Набираем объём к цели.","alt":[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"],["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"]]},
       {"n":"2","name":"Тяга гантели одной рукой в наклоне","sets":3,"reps":"10 / рука","w":"26–30","rest":90,"v":"dumbbell-row-unilateral","note":"Колено и рука на скамье, спина ровная. Тяни гантель к поясу локтем назад, без рывка корпусом.","alt":[["Тяга нижнего блока узким хватом","55","machine-seated-cable-row","12"]]},
@@ -179,6 +191,7 @@ const WORKOUTS = [
     cool:"Растяжка квадрицепса и задней поверхности бедра, «голубь», по 30 с на сторону." },
   { id:"p8", d:"2026-12-18", short:"Т8", title:"Верх · объём и плечи", focus:"пт 18.12 · 🎯 Жим на объём +2,5 кг, ориентир 55–57,5 × 8. Замерь талию.",
     ex:[
+      {n:'📏', name:'Замеры', sets:1, reps:'5 мин', w:'—', rest:0, measure:true},
       {n:'🔥', name:'Разминка', sets:1, reps:'8 мин', w:'—', rest:0, warm:true, note:WARMUP},
       {"n":"1","name":"Жим штанги лёжа — объём","sets":4,"reps":"8","w":"52,5–57,5","rest":150,"v":"barbell-bench-press","note":"🎯 Второй жим недели: легче и на 8 повторов, с паузой 1 с на груди, без отбива. Набираем объём к цели.","alt":[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"],["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"]]},
       {"n":"2","name":"Тяга гантели одной рукой в наклоне","sets":3,"reps":"10 / рука","w":"28–32","rest":90,"v":"dumbbell-row-unilateral","note":"Колено и рука на скамье, спина ровная. Тяни гантель к поясу локтем назад, без рывка корпусом.","alt":[["Тяга нижнего блока узким хватом","55","machine-seated-cable-row","12"]]},
@@ -226,6 +239,7 @@ const WORKOUTS = [
     cool:"Растяжка квадрицепса и задней поверхности бедра, «голубь», по 30 с на сторону." },
   { id:"p12", d:"2026-12-27", short:"Т12", title:"Верх · финал", focus:"вс 27.12 · 🎯 Последняя перед отдыхом — легко и в удовольствие. Замерь талию и сравни с 12.12.",
     ex:[
+      {n:'📏', name:'Замеры', sets:1, reps:'5 мин', w:'—', rest:0, measure:true},
       {n:'🔥', name:'Разминка', sets:1, reps:'8 мин', w:'—', rest:0, warm:true, note:WARMUP},
       {"n":"1","name":"Жим штанги лёжа — объём","sets":4,"reps":"8","w":"50–55","rest":150,"v":"barbell-bench-press","note":"🎯 Второй жим недели: легче и на 8 повторов, с паузой 1 с на груди, без отбива. Набираем объём к цели.","alt":[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"],["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"]]},
       {"n":"2","name":"Тяга верхнего блока широким хватом","sets":3,"reps":"10","w":"55–60","rest":90,"v":"machine-pulldown","alt":[["Тяга верхнего блока обратным хватом","55–57,5","underhand-pulldown"]]},
@@ -245,7 +259,7 @@ function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null
 function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 function load(){
   return new Promise(res=>{
-    const keys = WORKOUTS.map(w=>w.id).concat(['meta','hist']);
+    const keys = WORKOUTS.map(w=>w.id).concat(['meta','hist','meas']);
     const apply = vals => { keys.forEach(k=>{ try { state[k] = vals[k] ? JSON.parse(vals[k]) : {}; } catch(e){ state[k] = {}; } }); res(); };
     if (cloud) {
       cloud.getItems(keys, (err, vals) => {
@@ -292,6 +306,7 @@ document.getElementById('tplus').onclick = ()=>{ if (tEl.classList.contains('ove
 
 /* ---------- render ---------- */
 let current = lsGet('wp_tab');
+{ const qw = new URLSearchParams(location.search).get('w'); if (qw && WORKOUTS.some(w => w.id === qw)) current = qw; }
 if (current !== 'rules' && !WORKOUTS.some(w => w.id === current)) { const t = new Date().toLocaleDateString('sv-SE'); current = (WORKOUTS.find(w => w.d >= t) || WORKOUTS[WORKOUTS.length - 1]).id; }
 function renderTabs(){
   const nav = document.getElementById('tabs');
@@ -299,6 +314,43 @@ function renderTabs(){
   nav.innerHTML = WORKOUTS.map(w=>`<button class="tab ${w.id===current?'active':''}" data-id="${w.id}">${w.short}${meta[w.id]?'<span class="tick">✓</span>':''}</button>`).join('')
     + `<button class="tab ${current==='rules'?'active':''}" data-id="rules">Правила</button>`;
   nav.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ current=b.dataset.id; lsSet('wp_tab',current); haptic('light'); render(); window.scrollTo(0,0); });
+}
+// ---- Замеры тела ----
+const MEAS = [
+  ['waist','Талия','На уровне пупка, лента строго горизонтально. Спокойный выдох, живот не втягивай.'],
+  ['hips','Бёдра (ягодицы)','По самой выступающей точке ягодиц, стопы вместе.'],
+  ['chest','Грудь','По линии сосков, руки опущены, на спокойном выдохе.'],
+  ['arm','Рука','Правая, середина плеча — между плечевым суставом и локтем. Рука опущена и расслаблена.'],
+  ['thigh','Бедро','Правое, середина между пахом и коленом. Нога расслаблена, вес на обеих ногах.'],
+];
+const MEAS_LINE = { chest:[26,74,58], waist:[29,71,94], hips:[25,75,122], arm:[73,88,72], thigh:[51,70,152] };
+function measFig(k){
+  const [x1,x2,y] = MEAS_LINE[k], cx=(x1+x2)/2, rx=(x2-x1)/2;
+  return '<svg class="mfig" viewBox="0 0 100 200" aria-hidden="true"><g class="sil">'
+    + '<circle cx="50" cy="18" r="11"/><rect x="45" y="27" width="10" height="8" rx="2"/>'
+    + '<path d="M33 36 Q50 31 67 36 L73 46 L71 90 Q67 104 72 118 L74 128 L26 128 L28 118 Q33 104 29 90 L27 46 Z"/>'
+    + '<path d="M27 42 L18 50 L13 110 L20 112 L27 62 Z"/><path d="M73 42 L82 50 L87 110 L80 112 L73 62 Z"/>'
+    + '<path d="M29 126 L48 126 L46 196 L35 196 Z"/><path d="M52 126 L71 126 L65 196 L54 196 Z"/></g>'
+    + '<ellipse class="tape" cx="'+cx+'" cy="'+y+'" rx="'+rx+'" ry="3.2"/>'
+    + '<line class="tape" x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/></svg>';
+}
+function measureCard(w, i, done){
+  const M = state.meas = state.meas || {}, cur = M[w.id] || {};
+  const order = WORKOUTS.map(x => x.id), idx = order.indexOf(w.id);
+  let prev = null; for (let j = idx - 1; j >= 0; j--) { const p = M[order[j]]; if (p && Object.keys(p).length) { prev = p; break; } }
+  let h = '<div class="card ' + (done[0] ? 'done-ex' : '') + '"><div class="ex-head"><div class="num">📏</div><div class="ex-title">Замеры</div></div>'
+    + '<div class="meta"><div class="pill"><span>до разминки</span> 5 мин</div></div>'
+    + '<div class="note">Лучше утром натощак, но можно здесь, до разминки. Одна и та же лента, прилегает к коже без сдавливания. Каждый замер сделай 2 раза и запиши среднее.</div>';
+  for (const [k, name, how] of MEAS) {
+    const v = cur[k] || '', pv = prev && prev[k];
+    let diff = '';
+    if (pv && v) { const d = Math.round((n2(v) - n2(pv)) * 10) / 10; diff = '<span class="mdiff ' + (d < 0 ? 'down' : d > 0 ? 'up' : '') + '">' + (d > 0 ? '+' : '') + String(d).replace('.', ',') + ' см</span>'; }
+    else if (pv) diff = '<span class="mdiff">было ' + esc(pv) + '</span>';
+    h += '<div class="mrow">' + measFig(k) + '<div class="mtxt"><b>' + name + '</b><span>' + how + '</span>'
+      + '<div class="min"><input class="ms" inputmode="decimal" data-k="' + k + '" value="' + esc(v) + '" placeholder="' + esc(pv || '—') + '"><span class="u">см</span>' + diff + '</div></div></div>';
+  }
+  h += '<div class="sets"><button class="set ' + (done[0] ? 'done' : '') + '" data-i="' + i + '" data-s="0">✓</button></div></div>';
+  return h;
 }
 // Подход-вес
 function num(v){ const m = String(v).replace(',', '.').match(/^\s*(?:\d+×)?(\d+(?:\.\d+)?)/); return m ? m[1].replace('.', ',') : ''; }
@@ -382,6 +434,7 @@ function render(){
   w.ex.forEach((e0,i)=>{
     const e = eff(e0, st, i);
     const done = st.sets[i] || [];
+    if (e.measure) { html += measureCard(w, i, done); return; }
     const allDone = done.filter(Boolean).length >= e.sets;
     html += `<div class="card ${allDone?'done-ex':''}">
       <div class="ex-head"><div class="num">${esc(e.n)}</div><div class="ex-title">${esc(e.name)}</div>
@@ -416,8 +469,8 @@ function render(){
   // Итог: тоннаж = вес × повторы по отмеченным подходам; «2×…» — обе руки
   { let total = 0, nSets = 0, allSets = 0; const lines = [];
     w.ex.forEach((e0, i) => { const e = eff(e0, st, i), d = st.sets[i] || [], log = st.log[i] || [];
-      if (!e.warm) allSets += e.sets;
-      let ton = 0; d.forEach((ok, s) => { if (!ok || e.warm) return; nSets++; const L = log[s] || [];
+      if (!e.warm && !e.measure) allSets += e.sets;
+      let ton = 0; d.forEach((ok, s) => { if (!ok || e.warm || e.measure) return; nSets++; const L = log[s] || [];
         if (hasW(e) && hasR(e)) ton += n2(L[0]) * n2(L[1]) * (/^\s*2×/.test(e.w) ? 2 : 1); });
       if (ton) { total += ton; lines.push([e.name, ton]); } });
     if (nSets) {
@@ -433,6 +486,7 @@ function render(){
   html += `<button class="reset" id="reset">Сбросить отметки этой тренировки</button>`;
   main.innerHTML = html;
 
+  main.querySelectorAll('input.ms').forEach(inp=>inp.onchange=()=>{ const M = state.meas = state.meas || {}; const cur = M[w.id] = M[w.id] || {}; const v = inp.value.trim().replace('.', ','); if (v) cur[inp.dataset.k] = v; else delete cur[inp.dataset.k]; save('meas'); render(); });
   main.querySelectorAll('.video').forEach(b=>b.onclick=()=>openVideo(b.dataset.v));
   main.querySelectorAll('.swap').forEach(b=>b.onclick=()=>openSwap(w, +b.dataset.i));
   main.querySelectorAll('.set').forEach(b=>b.onclick=()=>{
@@ -441,7 +495,7 @@ function render(){
     arr[s] = !arr[s];
     if (arr[s] && !st.t0) st.t0 = Date.now();
     // отметил подход — пустые поля заполняются тем, что было подсказкой
-    if (arr[s] && !e.warm && !e.circuit) {
+    if (arr[s] && !e.warm && !e.circuit && !e.measure) {
       const log = st.log[i] = st.log[i] || [], L = log[s] = log[s] || [];
       if (hasW(e) && !L[0]) L[0] = guess(e, log, s, 0);
       if (hasQ(e) && !L[1]) L[1] = guess(e, log, s, 1);
