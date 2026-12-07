@@ -62,7 +62,36 @@ function E(c, i) {
 }
 
 // Сон из health-digest (@healthdigestpasha_bot): GET /health с токеном отдаёт сон прошлой ночи
-const DELOAD_FROM = '2026-12-21'; // разгрузочная неделя перед новогодним отдыхом
+const DELOAD_FROM = '2026-12-23'; // последние 2 тренировки перед отдыхом — облегчённые
+// План «12 тренировок» до новогоднего отдыха
+const PLAN12 = [['2026-12-08','n1'],['2026-12-09','n2'],['2026-12-11','n3'],['2026-12-12','n4'],['2026-12-14','n1'],['2026-12-15','n2'],
+  ['2026-12-17','n3'],['2026-12-18','n4'],['2026-12-21','n1'],['2026-12-22','n2'],['2026-12-23','n3'],['2026-12-27','n4']];
+const PEAK_DAY = '2026-12-22'; // пиковый жим лёжа
+// Задача каждой из 12 тренировок (по дате плана)
+const GOALS12 = [
+  'Знакомство со штангой: присед — начни с 50 кг и прибавляй по 5, пока 6–8 повторов идут чисто.',
+  'Жим лёжа: найди рабочий вес на 5×5 с 1–2 повторами в запасе (ориентир 60–65 кг).',
+  'Румынская тяга со штангой: 60 кг, чувствуй натяжение задней поверхности, спина ровная.',
+  'Жим на объём 4×8 с паузой на груди. Конец первой недели — замерь талию.',
+  'Присед +5 кг к прошлому разу, если все подходы были чистыми.',
+  'Жим лёжа +2,5 кг. Ориентир 65–70 × 5.',
+  'Румынская +5 кг. Жим ногами — прибавь, если 12 повторов шли легко.',
+  'Жим на объём +2,5 кг, ориентир 55–57,5 × 8. Замерь талию.',
+  'Последняя тяжёлая для ног: присед +5 кг.',
+  null,
+  'Легко: −1 подход, −10%, без отказа. Задача — восстановиться к 26-му.',
+  'Последняя перед отдыхом — легко и в удовольствие. Замерь талию и сравни с 12.12.'];
+const todayISO = () => new Date().toLocaleDateString('sv-SE', { timeZone: TZ });
+const ddmm = d => d.slice(8, 10) + '.' + d.slice(5, 7);
+const wday = d => ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][new Date(d + 'T12:00:00Z').getUTCDay()];
+function planInfo(s) {
+  const t = todayISO(), n = (s.sessions || []).length;
+  const k = PLAN12.findIndex(([d]) => d === t), next = PLAN12.find(([d]) => d > t);
+  let line = `📅 Сделано ${n} из 12.`;
+  if (k >= 0) line += ` Сегодня по плану №${k + 1} — ${W[PLAN12[k][1]].t.split(' · ')[0]}.`;
+  else if (next) line += ` Сегодня отдых, следующая — ${wday(next[0])} ${ddmm(next[0])}, ${W[next[1]].t.split(' · ')[0]}.`;
+  return { line, todayId: k >= 0 ? PLAN12[k][1] : null };
+}
 const HEALTH_URL = 'https://134-209-255-190.sslip.io/health';
 async function sleepHint(env) {
   if (!env.HEALTH_TOKEN) return null;
@@ -197,9 +226,10 @@ export class ChatState {
 
   /* ----- rendering ----- */
   menu(s) {
-    const rows = Object.keys(W).map(id => [{ text: (s.done[id] ? '✅ ' : '') + W[id].t, callback_data: 'w:' + id }]);
+    const p = planInfo(s);
+    const rows = Object.keys(W).map(id => [{ text: (id === p.todayId ? '👉 ' : '') + W[id].t, callback_data: 'w:' + id }]);
     rows.push([{ text: '📱 Приложение', web_app: { url: APP } }]);
-    return { text: '<b>Выбери тренировку</b>\nВес и повторы подхода меняй кнопками ± или напиши «34 8». Для планки — секунды: «30».', reply_markup: { inline_keyboard: rows } };
+    return { text: '<b>Выбери тренировку</b>\n' + p.line + '\nВес и повторы подхода меняй кнопками ± или напиши «34 8». Для планки — секунды: «30».', reply_markup: { inline_keyboard: rows } };
   }
   card(s, note) {
     const c = s.cur, w = W[c.w], e = E(c, c.i);
@@ -315,6 +345,10 @@ export class ChatState {
       await this.stopRest(s);
       let [mode, sleepNote] = sleepMode(await sleepHint(this.env));
       if (new Date().toLocaleDateString('sv-SE', { timeZone: TZ }) >= DELOAD_FROM) { mode = 'light'; sleepNote = (sleepNote ? sleepNote + '\n' : '') + '🗓 Разгрузочная неделя перед отдыхом: на 1 подход меньше, веса −10%, без отказа.'; }
+      { const t = todayISO(), k = PLAN12.findIndex(([d, pid]) => d === t && pid === id);
+        const n = (s.sessions || []).filter(d => d !== t).length + 1;
+        sleepNote = `📅 <b>Тренировка ${Math.min(n, 12)} из 12</b>` + (k >= 0 && GOALS12[k] ? '\n🎯 ' + GOALS12[k] : '') + (sleepNote ? '\n' + sleepNote : ''); }
+      if (todayISO() === PEAK_DAY && id === 'n2') sleepNote = (sleepNote ? sleepNote + '\n' : '') + '🎯 Пиковый жим: после разминки 3 подхода по 3 повтора, 75–80 кг (сколько идёт чисто). Остальное сегодня — легко.';
       s.cur = { w: id, i: 0, sets: {}, fact: {}, log: {}, cv: {}, msg: null, restUntil: null, started: Date.now(), mode };
       return this.send(s, this.card(s, `🏋️ <b>${esc(W[id].t)}</b>${sleepNote ? '\n' + sleepNote : ''}\nНачинаем с разминки.`));
     }
@@ -418,7 +452,12 @@ export class ChatState {
     if (total) t += `\n🏋️ <b>Поднято всего: ${big(total)} кг</b>` + (best ? `\nБольше всего — ${esc(best[0].replace(/ ⇄$/, ''))} (${big(best[1])} кг)` : '');
     if (facts.length) t += '\n\n<b>Подходы:</b>\n' + facts.join('\n') + '\n<i>Запомнил — в следующий раз подскажу веса.</i>';
     if (total) t += '\n<i>Тоннаж = вес × повторы; для гантелей «2×» считаю обе руки.</i>';
-    if (!stopped) { t += `\n\n<b>Кардио:</b> ${esc(w.cardio)}`; s.done[c.w] = new Date().toLocaleDateString('ru-RU', { timeZone: TZ }); }
+    if (!stopped) {
+      t += `\n\n<b>Кардио:</b> ${esc(w.cardio)}`; s.done[c.w] = new Date().toLocaleDateString('ru-RU', { timeZone: TZ });
+      s.sessions = s.sessions || []; if (!s.sessions.includes(todayISO())) s.sessions.push(todayISO());
+      const n = s.sessions.length;
+      t += n >= 12 ? '\n\n🎉 <b>Все 12 тренировок сделаны!</b> Отдыхай — и удачи с жимом жены.' : `\n\n📅 <b>Тренировка ${n} из 12</b>`;
+    }
     s.cur = null;
     await tg(this.env, 'sendMessage', { chat_id: s.chat, text: t, parse_mode: 'HTML' });
     return tg(this.env, 'sendMessage', { chat_id: s.chat, parse_mode: 'HTML', ...this.menu(s) });
