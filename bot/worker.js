@@ -6,6 +6,7 @@ const MW = s => 'https://musclewiki.com/exercise/' + s;
 
 const W = {
   p1: { t: "№1 · Низ · знакомство со штангой", ex: [
+    ['📏 Замеры: талия, бёдра, грудь, рука, бедро', 1, '5 мин', '—', 0, null],
     ['🔥 Разминка: дорожка 5 мин (уклон 8%, 5 км/ч), суставная, 2 разминочных подхода к первому упражнению', 1, '8 мин', '—', 0, null],
     ["Присед со штангой в раме",4,"6–8","50–60",150,"barbell-high-bar-squat"],
     ["Жим ногами сидя (стопы ниже)",3,"10–12","90–110",120,"machine-leg-press"],
@@ -33,6 +34,7 @@ const W = {
     ["Броски медбола в пол",3,"10","6–10",45,"slam"]],
     cardio: "Эллипс 15 мин ровно, пульс 120–135." },
   p4: { t: "№4 · Верх · объём и спина", ex: [
+    ['📏 Замеры: талия, бёдра, грудь, рука, бедро', 1, '5 мин', '—', 0, null],
     ['🔥 Разминка: дорожка 5 мин (уклон 8%, 5 км/ч), суставная, 2 разминочных подхода к первому упражнению', 1, '8 мин', '—', 0, null],
     ["Жим штанги лёжа — объём",4,"8","50–55",150,"barbell-bench-press"],
     ["Тяга гантели одной рукой в наклоне",3,"10 / рука","26–30",90,"dumbbell-row-unilateral"],
@@ -69,6 +71,7 @@ const W = {
     ["Планка на локтях",3,"45 с","—",45,"forearm-plank"]],
     cardio: "Эллипс 15 мин ровно, пульс 120–135." },
   p8: { t: "№8 · Верх · объём и плечи", ex: [
+    ['📏 Замеры: талия, бёдра, грудь, рука, бедро', 1, '5 мин', '—', 0, null],
     ['🔥 Разминка: дорожка 5 мин (уклон 8%, 5 км/ч), суставная, 2 разминочных подхода к первому упражнению', 1, '8 мин', '—', 0, null],
     ["Жим штанги лёжа — объём",4,"8","52,5–57,5",150,"barbell-bench-press"],
     ["Тяга гантели одной рукой в наклоне",3,"10 / рука","28–32",90,"dumbbell-row-unilateral"],
@@ -104,6 +107,7 @@ const W = {
     ["Планка на локтях",3,"40 с","—",45,"forearm-plank"]],
     cardio: "Дорожка 12 мин в горку: уклон 8–10%, 5 км/ч." },
   p12: { t: "№12 · Верх · финал", ex: [
+    ['📏 Замеры: талия, бёдра, грудь, рука, бедро', 1, '5 мин', '—', 0, null],
     ['🔥 Разминка: дорожка 5 мин (уклон 8%, 5 км/ч), суставная, 2 разминочных подхода к первому упражнению', 1, '8 мин', '—', 0, null],
     ["Жим штанги лёжа — объём",4,"8","50–55",150,"barbell-bench-press"],
     ["Тяга верхнего блока широким хватом",3,"10","55–60",90,"machine-pulldown"],
@@ -115,7 +119,7 @@ const W = {
 };
 
 // Замены (как в мини-приложении): [название, вес, видео, повторы?]
-const ALT = {"p1":[null,[["Гоблет-присед","32–36","dumbbell-goblet-squat","8–10"],["Жим ногами сидя","100–120","machine-leg-press","10"]],[["Гоблет-присед","32–36","dumbbell-goblet-squat","10"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","12"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Ягодичный мост со штангой","60","barbell-hip-thrust","10–12"]],[["Броски медбола в пол","6–10","slam","10"]]],"p2":[null,[["Жим гантелей лёжа","2×26–30","dumbbell-bench-press"],["Жим от груди в тренажёре","40–50","machine-chest-press","10"]],[["Тяга верхнего блока обратным хватом","55–57,5","underhand-pulldown"]],[["Жим вверх в тренажёре","30–40","dumbbell-seated-overhead-press","10–12"]],[["Тяга гантели одной рукой в наклоне","26–30","dumbbell-row-unilateral","10 / рука"]],[["Подъём гантелей на бицепс стоя","2×12–14","dumbbell-curl"]],[["Разгибание с канатом из-за головы","15–20","cable-rope-overhead-tricep-extension"]]],"p3":[null,[["Румынская тяга с гантелями","2×26–30","dumbbell-romanian-deadlift"]],[["Ягодичный мост со штангой","60–80","barbell-hip-thrust","10–12"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","10"],["Сплит-присед с опорой","16–20","dumbbell-assisted-bulgarian-split-squat","10 / нога"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Плие-присед с гантелью","30–34","dumbbell-sumo-squat","12"]],[["Махи гирей","16–20","kettlebell-swing","15"]]],"p4":[null,[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"],["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"]],[["Тяга нижнего блока узким хватом","55","machine-seated-cable-row","12"]],[["Жим гантелей сидя над головой","2×16–20","dumbbell-seated-overhead-press"]],[["Разводка гантелей на наклонной","2×18–20","dumbbell-incline-chest-fly"]],[["Обратная бабочка","10","machine-reverse-fly","15"]],[["Махи гантелями в наклоне","2×12–14","dumbbell-rear-delt-fly"]]],"p5":[null,[["Гоблет-присед","32–36","dumbbell-goblet-squat","8–10"],["Жим ногами сидя","100–120","machine-leg-press","10"]],[["Румынская тяга с гантелями","2×20–24","dumbbell-romanian-deadlift","12"]],[["Гоблет-присед","32–36","dumbbell-goblet-squat","10"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Броски медбола в пол","6–10","slam","10"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","12"]]],"p6":[null,[["Жим гантелей лёжа","2×26–30","dumbbell-bench-press"],["Жим от груди в тренажёре","40–50","machine-chest-press","10"]],[["Тяга верхнего блока широким хватом","60","machine-pulldown"]],[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"]],[["Тяга гантели одной рукой в наклоне","26–30","dumbbell-row-unilateral","10 / рука"]],[["Махи гантелями в наклоне","2×12–14","dumbbell-rear-delt-fly"]],[["Разгибание рук на блоке (канат)","20–25","cable-rope-pushdown"]]],"p7":[null,[["Румынская тяга с гантелями","2×26–30","dumbbell-romanian-deadlift"]],[["Жим ногами сидя (стопы выше и шире)","90–110","machine-leg-press","12"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","10"],["Сплит-присед с опорой","16–20","dumbbell-assisted-bulgarian-split-squat","10 / нога"]],[["Ягодичный мост со штангой","60","barbell-hip-thrust","10–12"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Броски медбола в пол","6–10","slam","10"]]],"p8":[null,[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"],["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"]],[["Тяга нижнего блока узким хватом","55","machine-seated-cable-row","12"]],[["Жим гантелей лёжа","2×26–30","dumbbell-bench-press"]],[["Махи гантелями в наклоне","2×12–14","dumbbell-rear-delt-fly"]],[["Обратная бабочка","10","machine-reverse-fly","15"]],[["Подъём гантелей на бицепс стоя","2×12–14","dumbbell-curl"]]],"p9":[null,[["Гоблет-присед","32–36","dumbbell-goblet-squat","8–10"],["Жим ногами сидя","100–120","machine-leg-press","10"]],[["Ягодичный мост со штангой","60–80","barbell-hip-thrust","10–12"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","12"]],[["Плие-присед с гантелью","30–34","dumbbell-sumo-squat","12"]],[["Махи гирей","16–20","kettlebell-swing","15"]]],"p10":[null,[["Жим штанги лёжа","70","barbell-bench-press","5"]],[["Тяга верхнего блока обратным хватом","55–57,5","underhand-pulldown"]],[["Жим вверх в тренажёре","30–40","dumbbell-seated-overhead-press","10–12"]],[["Тяга гантели одной рукой в наклоне","26–30","dumbbell-row-unilateral","10 / рука"]],[["Подъём гантелей на бицепс стоя","2×12–14","dumbbell-curl"]],[["Разгибание с канатом из-за головы","15–20","cable-rope-overhead-tricep-extension"]]],"p11":[null,[["Гоблет-присед","32–36","dumbbell-goblet-squat","8–10"],["Жим ногами сидя","100–120","machine-leg-press","10"]],[["Гоблет-присед","32–36","dumbbell-goblet-squat","10"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Ягодичный мост со штангой","60","barbell-hip-thrust","10–12"]],[["Броски медбола в пол","6–10","slam","10"]]],"p12":[null,[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"],["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"]],[["Тяга верхнего блока обратным хватом","55–57,5","underhand-pulldown"]],[["Жим гантелей сидя над головой","2×16–20","dumbbell-seated-overhead-press"]],[["Разводка гантелей на наклонной","2×18–20","dumbbell-incline-chest-fly"]],[["Махи гантелями в наклоне","2×12–14","dumbbell-rear-delt-fly"]],[["Обратная бабочка","10","machine-reverse-fly","15"]]]};
+const ALT = {"p1":[null,null,[["Гоблет-присед","32–36","dumbbell-goblet-squat","8–10"],["Жим ногами сидя","100–120","machine-leg-press","10"]],[["Гоблет-присед","32–36","dumbbell-goblet-squat","10"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","12"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Ягодичный мост со штангой","60","barbell-hip-thrust","10–12"]],[["Броски медбола в пол","6–10","slam","10"]]],"p2":[null,[["Жим гантелей лёжа","2×26–30","dumbbell-bench-press"],["Жим от груди в тренажёре","40–50","machine-chest-press","10"]],[["Тяга верхнего блока обратным хватом","55–57,5","underhand-pulldown"]],[["Жим вверх в тренажёре","30–40","dumbbell-seated-overhead-press","10–12"]],[["Тяга гантели одной рукой в наклоне","26–30","dumbbell-row-unilateral","10 / рука"]],[["Подъём гантелей на бицепс стоя","2×12–14","dumbbell-curl"]],[["Разгибание с канатом из-за головы","15–20","cable-rope-overhead-tricep-extension"]]],"p3":[null,[["Румынская тяга с гантелями","2×26–30","dumbbell-romanian-deadlift"]],[["Ягодичный мост со штангой","60–80","barbell-hip-thrust","10–12"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","10"],["Сплит-присед с опорой","16–20","dumbbell-assisted-bulgarian-split-squat","10 / нога"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Плие-присед с гантелью","30–34","dumbbell-sumo-squat","12"]],[["Махи гирей","16–20","kettlebell-swing","15"]]],"p4":[null,null,[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"],["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"]],[["Тяга нижнего блока узким хватом","55","machine-seated-cable-row","12"]],[["Жим гантелей сидя над головой","2×16–20","dumbbell-seated-overhead-press"]],[["Разводка гантелей на наклонной","2×18–20","dumbbell-incline-chest-fly"]],[["Обратная бабочка","10","machine-reverse-fly","15"]],[["Махи гантелями в наклоне","2×12–14","dumbbell-rear-delt-fly"]]],"p5":[null,[["Гоблет-присед","32–36","dumbbell-goblet-squat","8–10"],["Жим ногами сидя","100–120","machine-leg-press","10"]],[["Румынская тяга с гантелями","2×20–24","dumbbell-romanian-deadlift","12"]],[["Гоблет-присед","32–36","dumbbell-goblet-squat","10"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Броски медбола в пол","6–10","slam","10"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","12"]]],"p6":[null,[["Жим гантелей лёжа","2×26–30","dumbbell-bench-press"],["Жим от груди в тренажёре","40–50","machine-chest-press","10"]],[["Тяга верхнего блока широким хватом","60","machine-pulldown"]],[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"]],[["Тяга гантели одной рукой в наклоне","26–30","dumbbell-row-unilateral","10 / рука"]],[["Махи гантелями в наклоне","2×12–14","dumbbell-rear-delt-fly"]],[["Разгибание рук на блоке (канат)","20–25","cable-rope-pushdown"]]],"p7":[null,[["Румынская тяга с гантелями","2×26–30","dumbbell-romanian-deadlift"]],[["Жим ногами сидя (стопы выше и шире)","90–110","machine-leg-press","12"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","10"],["Сплит-присед с опорой","16–20","dumbbell-assisted-bulgarian-split-squat","10 / нога"]],[["Ягодичный мост со штангой","60","barbell-hip-thrust","10–12"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Броски медбола в пол","6–10","slam","10"]]],"p8":[null,null,[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"],["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"]],[["Тяга нижнего блока узким хватом","55","machine-seated-cable-row","12"]],[["Жим гантелей лёжа","2×26–30","dumbbell-bench-press"]],[["Махи гантелями в наклоне","2×12–14","dumbbell-rear-delt-fly"]],[["Обратная бабочка","10","machine-reverse-fly","15"]],[["Подъём гантелей на бицепс стоя","2×12–14","dumbbell-curl"]]],"p9":[null,[["Гоблет-присед","32–36","dumbbell-goblet-squat","8–10"],["Жим ногами сидя","100–120","machine-leg-press","10"]],[["Ягодичный мост со штангой","60–80","barbell-hip-thrust","10–12"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Гоблет-присед","28–32","dumbbell-goblet-squat","12"]],[["Плие-присед с гантелью","30–34","dumbbell-sumo-squat","12"]],[["Махи гирей","16–20","kettlebell-swing","15"]]],"p10":[null,[["Жим штанги лёжа","70","barbell-bench-press","5"]],[["Тяга верхнего блока обратным хватом","55–57,5","underhand-pulldown"]],[["Жим вверх в тренажёре","30–40","dumbbell-seated-overhead-press","10–12"]],[["Тяга гантели одной рукой в наклоне","26–30","dumbbell-row-unilateral","10 / рука"]],[["Подъём гантелей на бицепс стоя","2×12–14","dumbbell-curl"]],[["Разгибание с канатом из-за головы","15–20","cable-rope-overhead-tricep-extension"]]],"p11":[null,[["Гоблет-присед","32–36","dumbbell-goblet-squat","8–10"],["Жим ногами сидя","100–120","machine-leg-press","10"]],[["Гоблет-присед","32–36","dumbbell-goblet-squat","10"]],[["Сгибание ног сидя","40","machine-seated-leg-curl","12"]],[["Ягодичный мост со штангой","60","barbell-hip-thrust","10–12"]],[["Броски медбола в пол","6–10","slam","10"]]],"p12":[null,null,[["Жим штанги на наклонной скамье","40–50","barbell-incline-bench-press","8"],["Жим гантелей на наклонной 30°","2×24–28","dumbbell-incline-bench-press"]],[["Тяга верхнего блока обратным хватом","55–57,5","underhand-pulldown"]],[["Жим гантелей сидя над головой","2×16–20","dumbbell-seated-overhead-press"]],[["Разводка гантелей на наклонной","2×18–20","dumbbell-incline-chest-fly"]],[["Махи гантелями в наклоне","2×12–14","dumbbell-rear-delt-fly"]],[["Обратная бабочка","10","machine-reverse-fly","15"]]]};
 const APP = 'https://ipvshu.github.io/workout/';
 // Упражнение с учётом замены
 function E0(c, i) {
@@ -129,8 +133,13 @@ function E0(c, i) {
 // Лёгкий режим после короткого сна: в базовых (3+ подхода) на один подход меньше
 function E(c, i) {
   const r = E0(c, i);
-  return c.mode === 'light' && r[1] >= 3 && !r[0].startsWith('🔥') ? [r[0], r[1] - 1, ...r.slice(2)] : r;
+  return c.mode === 'light' && r[1] >= 3 && !isPre(r[0]) ? [r[0], r[1] - 1, ...r.slice(2)] : r;
 }
+
+// Замеры тела: шаг «📏» в №1, 4, 8, 12
+const MK = ['waist', 'hips', 'chest', 'arm', 'thigh'], MN = ['талия', 'бёдра', 'грудь', 'рука', 'бедро'];
+const MEAS_HELP = 'Сантиметровой лентой, до разминки, лента прилегает без сдавливания:\n• талия — на уровне пупка, на выдохе, живот не втягивай\n• бёдра — по самой выступающей точке ягодиц\n• грудь — по линии сосков, руки опущены\n• рука — правая, середина плеча, расслаблена\n• бедро — правое, середина между пахом и коленом\n\nПришли 5 чисел через пробел в этом порядке, например: <code>112 118 120 39,5 68</code>';
+const isPre = name => /^(🔥|📏)/.test(name);
 
 // Сон из health-digest (@healthdigestpasha_bot): GET /health с токеном отдаёт сон прошлой ночи
 // План «12 тренировок» до новогоднего отдыха
@@ -307,10 +316,11 @@ export class ChatState {
     const c = s.cur, w = W[c.w], e = E(c, c.i);
     const [name, sets, reps, wt, rest, vid] = e;
     const done = c.sets[c.i] || 0;
-    const warm = name.startsWith('🔥');
+    const meas = name.startsWith('📏'), warm = name.startsWith('🔥') || meas;
     let t = `${note ? note + '\n' : ''}<b>${esc(w.t.split(' · ')[0])} · ${c.i + 1}/${w.ex.length}</b> · ⏱ ${dur(Date.now() - c.started)}\n<b>${esc(name)}</b>\n`
       + `план: ${sets} × ${esc(reps)}${wt !== '—' ? ' · ' + esc(wt) + (/\d$/.test(wt) ? ' кг' : '') : ''} · ${rest ? 'отдых ' + restTxt(rest) : 'без отдыха'}`;
     const kb = [];
+    if (meas) { const m = s.meas && s.meas[c.w]; t += '\n' + MEAS_HELP + (m ? '\n\n✍️ Записано: ' + MK.filter(k => m[k] != null).map(k => MN[MK.indexOf(k)] + ' ' + kg(m[k])).join(', ') : ''); kb.push([{ text: '📷 Как мерить — картинки', web_app: { url: APP + '?w=' + c.w } }]); }
     if (warm) t += '\n' + (done ? '✅' : '⬜');
     else {
       const log = (c.log && c.log[c.i]) || [], cur = this.curVals(s);
@@ -339,7 +349,7 @@ export class ChatState {
       t += `\n⏳ Отдых до ${clock(c.restUntil)}`;
       kb.push([{ text: '⏭ Пропустить отдых', callback_data: 'skip' }]);
     } else if (done < sets) {
-      kb.push([{ text: warm ? '✅ Размялся' : `✅ Подход ${done + 1}`, callback_data: 'set' }]);
+      kb.push([{ text: meas ? '✅ Замерил' : warm ? '✅ Размялся' : `✅ Подход ${done + 1}`, callback_data: 'set' }]);
     } else {
       kb.push([{ text: c.i + 1 < w.ex.length ? '➡️ Следующее упражнение' : '🏁 Завершить', callback_data: 'next' }]);
     }
@@ -393,6 +403,18 @@ export class ChatState {
     if (/^\/(start|menu)/.test(txt)) { await this.stopRest(s); this.saveHist(s); s.cur = null; return tg(this.env, 'sendMessage', { chat_id: s.chat, parse_mode: 'HTML', ...this.menu(s) }); }
     if (/^\/stop/.test(txt)) return this.finish(s, true);
     // «34» — вес, «34 8» / «34х8» — вес и повторы, «х8» — только повторы
+    if (s.cur && E(s.cur, s.cur.i)[0].startsWith('📏')) {
+      const nums = txt.replace(/,/g, '.').match(/\d+(?:\.\d+)?/g) || [];
+      if (nums.length) {
+        s.meas = s.meas || {}; const cur = s.meas[s.cur.w] = {};
+        MK.forEach((k, j) => { if (nums[j]) cur[k] = +nums[j]; });
+        const ids = PLAN12.map(p => p[1]); let prev = null;
+        for (let j = ids.indexOf(s.cur.w) - 1; j >= 0; j--) if (s.meas[ids[j]]) { prev = s.meas[ids[j]]; break; }
+        const lines = MK.filter(k => cur[k] != null).map(k => { const d = prev && prev[k] != null ? Math.round((cur[k] - prev[k]) * 10) / 10 : null;
+          return `• ${MN[MK.indexOf(k)]}: ${kg(cur[k])} см` + (d != null ? ` (${d > 0 ? '+' : ''}${kg(d)})` : ''); });
+        return this.send(s, this.card(s, '📏 <b>Записал:</b>\n' + lines.join('\n') + (prev ? '\n<i>В скобках — разница с прошлым замером.</i>' : '')));
+      }
+    }
     const mm = txt.replace(/,/g, '.').match(/^(\d+(?:\.\d+)?)?\s*(?:[xх×*\s]\s*(\d+))?$/i);
     if (mm && (mm[1] || mm[2]) && s.cur) {
       const c = s.cur, cur = this.curVals(s), e = E(c, c.i);
@@ -419,7 +441,7 @@ export class ChatState {
       { const k = PLAN12.findIndex(([, pid]) => pid === id);
         if (k >= 0) sleepNote = `📅 <b>Тренировка ${k + 1} из 12</b> · ${wday(PLAN12[k][0])} ${ddmm(PLAN12[k][0])}` + (GOALS12[k] ? '\n🎯 ' + GOALS12[k] : '') + (sleepNote ? '\n' + sleepNote : ''); }
       s.cur = { w: id, i: 0, sets: {}, fact: {}, log: {}, cv: {}, msg: null, restUntil: null, started: Date.now(), mode };
-      return this.send(s, this.card(s, `🏋️ <b>${esc(W[id].t)}</b>${sleepNote ? '\n' + sleepNote : ''}\nНачинаем с разминки.`));
+      return this.send(s, this.card(s, `🏋️ <b>${esc(W[id].t)}</b>${sleepNote ? '\n' + sleepNote : ''}\nНачинаем с ${W[id].ex[0][0].startsWith('📏') ? 'замеров' : 'разминки'}.`));
     }
     if (!s.cur) return tg(this.env, 'sendMessage', { chat_id: s.chat, parse_mode: 'HTML', ...this.menu(s) });
     if (q.message.message_id !== s.cur.msg) s.cur.msg = q.message.message_id;
@@ -441,7 +463,7 @@ export class ChatState {
     if (d === 'set') {
       const e = E(c, c.i);
       if ((c.sets[c.i] || 0) >= e[1]) return this.edit(s, this.card(s));
-      if (!e[0].startsWith('🔥')) { const cur = this.curVals(s); c.log[c.i] = c.log[c.i] || []; c.log[c.i].push([hasW(e) ? cur[0] : null, hasQ(e) ? cur[1] : null]); }
+      if (!isPre(e[0])) { const cur = this.curVals(s); c.log[c.i] = c.log[c.i] || []; c.log[c.i].push([hasW(e) ? cur[0] : null, hasQ(e) ? cur[1] : null]); }
       c.sets[c.i] = Math.min(e[1], (c.sets[c.i] || 0) + 1);
       const last = c.sets[c.i] >= e[1];
       const isLastEx = c.i + 1 >= w.ex.length;
@@ -450,7 +472,7 @@ export class ChatState {
         await this.ctx.storage.setAlarm(c.restUntil);
         return this.edit(s, this.card(s));
       }
-      if (c.i === 0 && e[0].startsWith('🔥')) { c.i++; return this.send(s, this.card(s, '🔥 Разминка готова — поехали!')); }
+      if (isPre(e[0])) { c.i++; return this.send(s, this.card(s, e[0].startsWith('📏') ? '📏 Замеры есть — теперь разминка.' : '🔥 Разминка готова — поехали!')); }
       if (e[4] === 0 && !isLastEx) { c.i++; return this.send(s, this.card(s, '⚡ Суперсет — сразу без отдыха')); }
       if (last && isLastEx) return this.finish(s, false);
       return this.edit(s, this.card(s));
@@ -475,7 +497,7 @@ export class ChatState {
     const w = W[c.w], e = E(c, c.i);
     let note = fromAlarm ? '⏰ <b>Отдых окончен!</b>' : '';
     const prev = c.i > 0 ? E(c, c.i - 1) : null;
-    if (prev && prev[4] === 0 && !prev[0].startsWith('🔥') && (c.sets[c.i - 1] || 0) < prev[1]) {
+    if (prev && prev[4] === 0 && !isPre(prev[0]) && (c.sets[c.i - 1] || 0) < prev[1]) {
       c.i--; note += (note ? '\n' : '') + 'Суперсет, следующий круг:';
     } else if ((c.sets[c.i] || 0) >= e[1]) {
       if (c.i + 1 >= w.ex.length) return this.finish(s, false);
