@@ -437,7 +437,7 @@ export class ChatState {
     if (d.startsWith('w:')) {
       const id = d.slice(2); if (!W[id]) return;
       await this.stopRest(s);
-      let [mode, sleepNote] = sleepMode(await sleepHint(this.env));
+      let mode = null, sleepNote = '';
       { const k = PLAN12.findIndex(([, pid]) => pid === id);
         if (k >= 0) sleepNote = `📅 <b>Тренировка ${k + 1} из 12</b> · ${wday(PLAN12[k][0])} ${ddmm(PLAN12[k][0])}` + (GOALS12[k] ? '\n🎯 ' + GOALS12[k] : '') + (sleepNote ? '\n' + sleepNote : ''); }
       s.cur = { w: id, i: 0, sets: {}, fact: {}, log: {}, cv: {}, msg: null, restUntil: null, started: Date.now(), mode };
@@ -472,7 +472,21 @@ export class ChatState {
         await this.ctx.storage.setAlarm(c.restUntil);
         return this.edit(s, this.card(s));
       }
-      if (isPre(e[0])) { c.i++; return this.send(s, this.card(s, e[0].startsWith('📏') ? '📏 Замеры есть — теперь разминка.' : '🔥 Разминка готова — поехали!')); }
+      if (isPre(e[0])) {
+        c.i++;
+        let note = e[0].startsWith('📏') ? '📏 Замеры есть — теперь разминка.' : '🔥 Разминка готова — поехали!';
+        // после разминки берём свежие данные из бота здоровья и под них подстраиваем веса
+        if (e[0].startsWith('🔥') && !c.hinted) {
+          c.hinted = true;
+          const h = await sleepHint(this.env), [mode, sn] = sleepMode(h);
+          c.mode = mode;
+          if (mode) for (const k in (c.cv || {})) if (!(c.log && c.log[k] && c.log[k].length)) delete c.cv[k];
+          if (sn) note += '\n' + sn;
+          else if (h) note += '\n<i>Сон за сегодня в боте здоровья ещё не появился — работаем по плану.</i>';
+          if (h && h.weight_kg) note += `\n⚖️ Вес сегодня: ${kg(h.weight_kg)} кг`;
+        }
+        return this.send(s, this.card(s, note));
+      }
       if (e[4] === 0 && !isLastEx) { c.i++; return this.send(s, this.card(s, '⚡ Суперсет — сразу без отдыха')); }
       if (last && isLastEx) return this.finish(s, false);
       return this.edit(s, this.card(s));
