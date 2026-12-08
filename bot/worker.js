@@ -189,6 +189,29 @@ function sleepMode(h) {
   return [null, `😴 Сон ${t} ч — работаем по плану.`];
 }
 
+/* ---------------- Mini app API ---------------- */
+const APP_ORIGIN = 'https://ipvshu.github.io';
+function cors(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': APP_ORIGIN, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type' } });
+}
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? new TextEncoder().encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(data)));
+}
+async function checkInitData(env, initData) {
+  if (!initData) return null;
+  const p = new URLSearchParams(initData), hash = p.get('hash');
+  if (!hash) return null;
+  p.delete('hash');
+  const dcs = [...p.entries()].sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => k + '=' + v).join('\n');
+  const sig = await hmac(await hmac('WebAppData', env.BOT_TOKEN), dcs);
+  const hex = [...sig].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (hex !== hash) return null;
+  if (Date.now() / 1000 - Number(p.get('auth_date') || 0) > 7 * 86400) return null;
+  try { return JSON.parse(p.get('user') || 'null'); } catch { return null; }
+}
+
 /* ---------------- Telegram helpers ---------------- */
 // Telegram rate-limits Cloudflare's shared IPs, so calls go through a relay on Vercel.
 const RELAY = 'https://workout-proxy-sigma.vercel.app/api/tg';
@@ -272,6 +295,16 @@ export default {
       return new Response(JSON.stringify({ bot: me.result && me.result.username, bot_id: String(env.BOT_TOKEN).split(':')[0], me_error: me.ok ? undefined : me,
         webhook: r.url, pending: r.pending_update_count, last_error: r.last_error_message, last_error_date: r.last_error_date,
         wh_error: wh.ok ? undefined : wh }, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
+    if (url.pathname === '/api/hint') {
+      if (req.method === 'OPTIONS') return cors({});
+      if (req.method !== 'POST') return cors({ ok: false }, 405);
+      let body = {}; try { body = await req.json(); } catch {}
+      const user = await checkInitData(env, body.initData);
+      if (!user) return cors({ ok: false, error: 'auth' }, 403);
+      const h = await sleepHint(env);
+      const [mode, note] = sleepMode(h);
+      return cors({ ok: true, mode, note, sleep_h: h ? h.sleep_h : null, weight_kg: h ? h.weight_kg : null });
     }
     if (url.pathname === '/tg' && req.method === 'POST') {
       if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== await secretOf(env)) return new Response('forbidden', { status: 403 });
