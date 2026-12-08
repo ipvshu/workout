@@ -44,6 +44,8 @@
   .note.src{margin-top:8px;font-size:13px}
   ul.wl{margin:6px 0 0;padding-left:18px}
   ul.wl li{margin:4px 0}
+  .warmx .wh{font-weight:600;margin-top:10px}
+  .warmx ul.wl{font-size:14px}
   .sets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
   .set{width:40px;height:40px;border-radius:20px;border:2px solid var(--hint);background:transparent;color:var(--text);font:inherit;font-weight:700}
   .set.done{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -106,7 +108,7 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 const MW = s => 'https://musclewiki.com/exercise/' + s;
-const WARMUP = 'Дорожка 5 мин в горку + 5 упражнений на суставы, потом подводящие подходы к главным упражнениям. Подробно, с весами под тебя — внизу страницы, в карточке «🔥 Разминка — как делать».';
+const WARMUP = '';
 
 const WORKOUTS = [
   { id:"p1", d:"2026-12-08", short:"Т1", title:"Низ · знакомство со штангой", focus:"вт 08.12 · 🎯 Знакомство со штангой: присед — начни с 50 кг и прибавляй по 5, пока 6–8 повторов идут чисто.",
@@ -410,11 +412,10 @@ function warmupCard(w, st){
        '🎗 Резинка или верхний блок с лёгким весом: тяга к лицу ×15 — разогревает заднюю дельту и плечевые суставы.',
        '🧱 Отжимания от скамьи (наклонно) ×10 — медленно, лопатки сводишь внизу.',
        '🧍 Повороты корпуса с палкой ×10 в каждую сторону.'];
-  let h = '<div class="card info warmx"><b>🔥 Разминка — как делать (≈10 мин)</b>'
-    + '<div class="note">Подобрано под рост 190, вес ~115 кг и то, что ты давно не работал со штангой: без прыжков и бега, суставы разогреваем постепенно.</div>'
-    + '<b style="margin-top:8px">1. Общая — 8 мин</b><ul class="wl">' + gen.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+  let h = '<div class="warmx"><div class="note">Подобрано под рост 190, вес ~115 кг и то, что ты давно не работал со штангой: без прыжков и бега, суставы разогреваем постепенно.</div>'
+    + '<div class="wh">1. Общая — 8 мин</div><ul class="wl">' + gen.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
   if (main.length) {
-    h += '<b style="margin-top:8px">2. Подводящие подходы — перед главными упражнениями</b><ul class="wl">'
+    h += '<div class="wh">2. Подводящие подходы — перед главными упражнениями</div><ul class="wl">'
       + main.map(([e, work]) => '<li><b style="display:inline">' + esc(e.name) + ':</b> ' + rampFor(e, work) + '</li>').join('') + '</ul>'
       + '<div class="note">Подводящие подходы — без отказа и без отдыха больше 1–1,5 мин. Рабочий вес взят из подсказки к первому подходу (твоя история и сон); поменяешь вес в первом подходе — подводящие пересчитаются. В тоннаж и подходы они не идут.</div>';
   }
@@ -555,7 +556,7 @@ function render(){
       if (h) html += `<div class="note hist">📈 ${esc(h.d)}: ${h.L.map(x => esc((x[0] ? x[0] + (x[1] ? '×' : ' кг') : '') + (x[1] || '') + (isT(e) ? ' с' : ''))).join(', ')}${R ? '<br>💡 ' + esc(R.tip) : ''}</div>`;
       else if (R) html += `<div class="note hist">💡 ${esc(R.tip)}${e.light ? ' (сон короткий — подсказки по весу уже −10%)' : ''}</div>`;
     }
-    html += `${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div>`;
+    html += `${e.warm ? warmupCard(w, st) : e.note?`<div class="note">${esc(e.note)}</div>`:''}</div>`;
   });
   // Итог: тоннаж = вес × повторы по отмеченным подходам; «2×…» — обе руки
   { let total = 0, nSets = 0, allSets = 0; const lines = [];
@@ -572,7 +573,6 @@ function render(){
     } }
   html += `<div class="card info"><b>Кардио</b>${esc(w.cardio)}</div>`;
   html += `<div class="card info"><b>Заминка</b>${esc(w.cool)}</div>`;
-  html += warmupCard(w, st);
   const fin = meta[w.id];
   html += `<button class="finish ${fin?'is-done':''}" id="finish">${fin?'✓ Выполнено '+esc(fin):'Тренировка выполнена'}</button>`;
   html += `<button class="reset" id="reset">Сбросить отметки этой тренировки</button>`;
