@@ -38,6 +38,7 @@
   .meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
   .pill{background:var(--bg2);border-radius:8px;padding:3px 8px;font-size:13px}
   .pill span{color:var(--hint)}
+  .note.drop{border-left:3px solid #f59e0b}
   .sets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
   .set{width:40px;height:40px;border-radius:20px;border:2px solid var(--hint);background:transparent;color:var(--text);font:inherit;font-weight:700}
   .set.done{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -359,13 +360,47 @@ function hasR(e){ return /^\d/.test(e.reps) && !/[мс]$/.test(e.reps) && !/ми
 function isT(e){ return /^\d+\s*с$/.test(e.reps); }
 function hasQ(e){ return hasR(e) || isT(e); }
 function n2(v){ return parseFloat(String(v||'').replace(',', '.')) || 0; }
-function guess(e, log, s, k){ for (let j = s - 1; j >= 0; j--) if (log[j] && log[j][k]) return log[j][k]; const R = recApp(e); if (R && R.v[k] != null) return String(R.v[k]).replace('.', ','); return k === 0 ? num(e.w) : num(e.reps); }
+function repLo(e){ const m = String(e.reps).match(/^(\d+)/); return hasR(e) && m ? +m[1] : null; }
+// подход не добран: прошлый подход с повторами ниже нижней границы → следующий на шаг легче, цель — нижняя граница
+function dropOf(e, log, s){
+  const lo = repLo(e); if (lo == null || !hasW(e)) return null;
+  for (let j = s - 1; j >= 0; j--) { const L = log[j]; if (!L || !L[1]) continue; const r = n2(L[1]), w = n2(L[0]);
+    if (r < lo && w > 0) { const st = stepOf(e); return { w: Math.max(st, w - st), r: lo, from: j, got: r, pw: w }; } return null; }
+  return null;
+}
+function lightW(e, v){ const st = stepOf(e), x = n2(v); if (!e.light || !x) return v; return kgs(Math.max(st, Math.round(x * 0.9 / st) * st)); }
+function guess(e, log, s, k){
+  const D = dropOf(e, log, s); if (D) return kgs(k === 0 ? D.w : D.r);
+  for (let j = s - 1; j >= 0; j--) if (log[j] && log[j][k]) return log[j][k];
+  const R = recApp(e); if (R && R.v[k] != null) return k === 0 ? lightW(e, String(R.v[k])) : String(R.v[k]).replace('.', ',');
+  return k === 0 ? lightW(e, num(e.w)) : num(e.reps);
+}
+// ---- Сон из бота здоровья (через сервер бота) ----
+const API = 'https://workout-bot.pashaflex.workers.dev/api/hint';
+async function fetchHint(w, st){
+  if (!(tg && tg.initData)) { st.snote = 'Данные о сне доступны, только когда приложение открыто из бота в Telegram.'; st.mode = null; save(w.id); render(); return; }
+  st.hinting = true; render();
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData }) });
+    const j = await r.json();
+    if (j.ok) { st.mode = j.mode || null; st.snote = (j.note || 'Данных о сне за сегодня нет — работаем по плану.') + (j.weight_kg ? ' ⚖️ Вес сегодня: ' + String(j.weight_kg).replace('.', ',') + ' кг.' : ''); }
+    else st.snote = 'Бот здоровья не ответил — работаем по плану.';
+  } catch { st.snote = 'Бот здоровья не ответил — работаем по плану.'; }
+  delete st.hinting; if (st.mode === undefined) st.mode = null; save(w.id); render();
+}
 // ---- Память и рекомендации ----
 function dur(ms){ const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ' ч ' + String(m % 60).padStart(2, '0') + ' мин' : m + ' мин'; }
 function hkey(e){ return e.name.replace(/\s*\((суперсет|тяжёлый|лёгкая)\)/g, '').replace(/ стоя$/, '').trim().toLowerCase(); }
 function stepOf(e){ return (/dumbbell|kettlebell/.test(e.v || '') || /×/.test(e.w)) ? 2 : 2.5; }
 function kgs(v){ return String(Math.round(v * 10) / 10).replace('.', ','); }
+function e1rm(key){ const h = state.hist && state.hist[key]; if (!h || !h.L) return null; let b = null;
+  h.L.forEach(x => { const w = n2(x[0]), r = n2(x[1]); if (w > 0 && r > 0 && r <= 12) { const v = w * (1 + r / 30); if (!b || v > b.v) b = { v, w, r, d: h.d }; } }); return b; }
 function recApp(e){
+  if (/— пик$/.test(e.name) && !(state.hist && state.hist[hkey(e)])) {
+    const b = e1rm('жим штанги лёжа') || e1rm('жим штанги лёжа — объём'); if (!b) return null;
+    const t = Math.floor(b.v / 1.1 / 2.5) * 2.5;
+    return { v: [t, 3], peak: true, tip: 'по твоему жиму ' + b.d + ': ' + kgs(b.w) + '×' + b.r + ' → максимум на 1 раз ≈ ' + Math.round(b.v) + ' кг, пиковый вес на 3 — ' + kgs(t) + ' кг. Если первый подход идёт легко — +2,5 кг' };
+  }
   const h = state.hist && state.hist[hkey(e)]; if (!h || !h.L) return null;
   const L = h.L.map(x => [x[0] ? n2(x[0]) : null, x[1] ? n2(x[1]) : null]).filter(x => x[0] != null || x[1] != null); if (!L.length) return null;
   const m = String(e.reps).match(/(\d+)(?:\s*[–-]\s*(\d+))?/), lo = m ? +m[1] : null, hi = m ? +(m[2] || m[1]) : null, st = stepOf(e);
@@ -375,6 +410,7 @@ function recApp(e){
     const at = L.filter(x => x[0] === wb && x[1] != null).map(x => x[1]);
     if (!hasR(e) || !at.length || lo == null) return { v: [wb, null], tip: 'тот же вес ' + kgs(wb) + ' кг' };
     const avg = at.reduce((a, b) => a + b, 0) / at.length;
+    if (at.every(r => r >= hi) && (e.hold || e.light)) return { v: [wb, lo], tip: 'по повторам пора +' + kgs(st) + ' кг, но сон короткий — сегодня держим ' + kgs(wb) + ' кг' };
     if (at.every(r => r >= hi)) return { v: [wb + st, lo], tip: 'в прошлый раз все подходы на ' + hi + '+ — пробуй ' + kgs(wb + st) + ' кг на ' + lo };
     if (avg < lo - 1) { const nw = Math.max(st, wb - st); return { v: [nw, lo], tip: 'повторы просели — сними до ' + kgs(nw) + ' кг и сделай ' + lo + '–' + hi + ' чисто' }; }
     return { v: [wb, Math.min(hi, Math.max(lo, at[0]))], tip: 'тот же вес ' + kgs(wb) + ' кг, цель — ' + (hi === lo ? hi : lo + '–' + hi) + ' повторов в каждом подходе' };
@@ -396,7 +432,12 @@ function seedHist(){
   let n = 0; WORKOUTS.forEach(w => { n += saveHist(w, (state.meta || {})[w.id] || 'ранее'); });
   if (n) save('hist');
 }
-function eff(e, st, i){
+function eff(e0, st, i){
+  const e = eff0(e0, st, i);
+  if (!st.mode || e.warm || e.measure || e.circuit) return e;
+  return Object.assign({}, e, st.mode === 'light' ? { light: true, sets: e.sets >= 3 ? e.sets - 1 : e.sets } : { hold: true });
+}
+function eff0(e, st, i){
   const k = st.swap && st.swap[i];
   if (k == null || !e.alt || !e.alt[k]) return e;
   const a = e.alt[k];
@@ -431,6 +472,8 @@ function render(){
   st.sets = st.sets || {}; st.wt = st.wt || {}; st.log = st.log || {};
   const meta = state.meta || {};
   let html = `<h1>Тренировка ${w.short.slice(1)} — ${esc(w.title)}</h1><p class="sub">${esc(w.focus)}</p>`;
+  if (st.snote) html += `<div class="card info sleep"><b>Сон и нагрузка</b>${esc(st.snote)}${st.mode === 'light' ? '<br>Подходы и веса ниже уже уменьшены.' : st.mode === 'hold' ? '<br>Подсказки ниже не прибавляют вес.' : ''}</div>`;
+  else if (st.hinting) html += `<div class="card info sleep"><b>Сон и нагрузка</b>Смотрю сон в боте здоровья…</div>`;
   w.ex.forEach((e0,i)=>{
     const e = eff(e0, st, i);
     const done = st.sets[i] || [];
@@ -455,6 +498,8 @@ function render(){
           + `</div>`;
       }
       html += `</div>`;
+      const ns = done.findIndex((x, s) => !x && s < e.sets), nx = ns < 0 && done.length < e.sets ? done.length : ns;
+      if (nx > 0) { const D = dropOf(e, log, nx); if (D) html += `<div class="note drop">⬇️ В подходе ${D.from + 1} вышло ${D.got} повт — меньше ${D.r}. Следующий: ${kgs(D.w)} кг × ${D.r}. Если снова не добираешь — снимай ещё.</div>`; }
     } else {
       html += `<div class="sets">`;
       for (let s=0; s<e.sets; s++) html += `<button class="set ${done[s]?'done':''}" data-i="${i}" data-s="${s}">${e.warm?'✓':s+1}</button>`;
@@ -463,6 +508,7 @@ function render(){
     if (!e.warm && !e.circuit && !done.some(Boolean)) {
       const h = state.hist && state.hist[hkey(e)], R = recApp(e);
       if (h) html += `<div class="note hist">📈 ${esc(h.d)}: ${h.L.map(x => esc((x[0] ? x[0] + (x[1] ? '×' : ' кг') : '') + (x[1] || '') + (isT(e) ? ' с' : ''))).join(', ')}${R ? '<br>💡 ' + esc(R.tip) : ''}</div>`;
+      else if (R) html += `<div class="note hist">💡 ${esc(R.tip)}${e.light ? ' (сон короткий — подсказки по весу уже −10%)' : ''}</div>`;
     }
     html += `${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div>`;
   });
@@ -494,6 +540,7 @@ function render(){
     const arr = st.sets[i] = st.sets[i] || [];
     arr[s] = !arr[s];
     if (arr[s] && !st.t0) st.t0 = Date.now();
+    if (arr[s] && e.warm && st.mode === undefined && !st.snote) fetchHint(w, st);
     // отметил подход — пустые поля заполняются тем, что было подсказкой
     if (arr[s] && !e.warm && !e.circuit && !e.measure) {
       const log = st.log[i] = st.log[i] || [], L = log[s] = log[s] || [];
