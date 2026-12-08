@@ -341,7 +341,8 @@ export class ChatState {
     const p = planInfo(s);
     const done = new Set(s.planDone || []), rows = [], ids = Object.keys(W), focus = p.todayId || p.nextId;
     if (focus) rows.push([{ text: (p.todayId ? '👉 Сегодня: ' : '⏭ Следующая: ') + W[focus].t, callback_data: 'w:' + focus }]);
-    for (let i = 0; i < ids.length; i += 4) rows.push(ids.slice(i, i + 4).map(id => ({ text: (done.has(id) ? '✅ ' : '') + '№' + id.slice(1), callback_data: 'w:' + id })));
+    const dt = Object.fromEntries(PLAN12.map(([d, id]) => [id, d.slice(8) + '.' + d.slice(5, 7)]));
+    for (let i = 0; i < ids.length; i += 3) rows.push(ids.slice(i, i + 3).map(id => ({ text: (done.has(id) ? '✅ ' : '') + '№' + id.slice(1) + (dt[id] ? ' · ' + dt[id] : ''), callback_data: 'w:' + id })));
     rows.push([{ text: '📱 Приложение', web_app: { url: APP } }]);
     return { text: '<b>Выбери тренировку</b>\n' + p.line + '\nВес и повторы подхода меняй кнопками ± или напиши «34 8». Для планки — секунды: «30».', reply_markup: { inline_keyboard: rows } };
   }
