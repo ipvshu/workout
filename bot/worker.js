@@ -183,10 +183,10 @@ async function sleepHint(env) {
 }
 function sleepMode(h) {
   if (!h || h.sleep_h == null) return [null, ''];
-  const x = h.sleep_h, t = String(Math.round(x * 10) / 10).replace('.', ',');
-  if (x < 6) return ['light', `😴 Сон ${t} ч → лёгкий режим: в базовых на 1 подход меньше, веса −10%, до отказа не доводим.`];
-  if (x < 7) return ['hold', `😐 Сон ${t} ч → по плану, но вес сегодня не прибавляем.`];
-  return [null, `😴 Сон ${t} ч — работаем по плану.`];
+  const x = h.sleep_h, mm = Math.round(x * 60), t = Math.floor(mm / 60) + ' ч' + (mm % 60 ? ' ' + String(mm % 60).padStart(2, '0') + ' мин' : '');
+  if (x < 6) return ['light', `😴 Сон ${t} → лёгкий режим: в базовых на 1 подход меньше, веса −10%, до отказа не доводим.`];
+  if (x < 7) return ['hold', `😐 Сон ${t} → по плану, но вес сегодня не прибавляем.`];
+  return [null, `😴 Сон ${t} — работаем по плану.`];
 }
 
 /* ---------------- Mini app API ---------------- */
@@ -304,7 +304,7 @@ export default {
       if (!user) return cors({ ok: false, error: 'auth' }, 403);
       const h = await sleepHint(env);
       const [mode, note] = sleepMode(h);
-      return cors({ ok: true, mode, note, sleep_h: h ? h.sleep_h : null, weight_kg: h ? h.weight_kg : null });
+      return cors({ ok: true, mode, note, sleep_h: h ? h.sleep_h : null, weight_kg: h ? h.weight_kg : null, date: h ? h.date : null, at: new Date().toISOString() });
     }
     if (url.pathname === '/tg' && req.method === 'POST') {
       if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== await secretOf(env)) return new Response('forbidden', { status: 403 });
