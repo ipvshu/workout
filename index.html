@@ -440,6 +440,17 @@ function coolCard(w){
     + L.map(([t, d]) => '<li><b style="display:inline">' + esc(t) + '.</b> ' + esc(d) + '</li>').join('')
     + '</ol><div class="note">Тяни до лёгкого натяжения (5–6 из 10), без пружинящих движений и без боли. Дыши спокойно и глубоко — на выдохе можно чуть углубиться.</div></div>';
 }
+// ---- Синхронизация с ботом: какие тренировки сделаны и когда ----
+let nextHint = null;
+async function syncBot(finished){
+  if (!(tg && tg.initData)) return;
+  const meta = state.meta || {};
+  const sessions = WORKOUTS.filter(w => meta[w.id]).map(w => { const st = state[w.id] || {}; return { id: w.id, start: st.t0 || (w.id === finished ? Date.now() : null), end: st.t1 || null }; });
+  try {
+    const r = await fetch(API.replace('/api/hint', '/api/sync'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData, sessions, finished }) });
+    const j = await r.json(); if (j.ok) { nextHint = j.next; render(); }
+  } catch {}
+}
 // ---- Сон из бота здоровья (через сервер бота) ----
 const API = 'https://workout-bot.pashaflex.workers.dev/api/hint';
 async function fetchHint(w, st){
@@ -594,6 +605,7 @@ function render(){
   html += coolCard(w);
   const fin = meta[w.id];
   html += `<button class="finish ${fin?'is-done':''}" id="finish">${fin?'✓ Выполнено '+esc(fin):'Тренировка выполнена'}</button>`;
+  if (fin && nextHint) html += `<div class="card info"><b>👉 Следующая</b>${esc(nextHint.text)}<div class="note">${esc(nextHint.why)}. Бот напомнит в тот день.</div></div>`;
   html += `<button class="reset" id="reset">Сбросить отметки этой тренировки</button>`;
   main.innerHTML = html;
 
@@ -630,6 +642,7 @@ function render(){
       if (saveHist(w, new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'}))) save('hist'); }
     if (!state.meta[w.id]) delete st.t1;
     save(w.id); save('meta'); render();
+    syncBot(state.meta[w.id] ? w.id : null);
   };
   document.getElementById('reset').onclick=()=>{
     const go = ()=>{ state[w.id] = {}; save(w.id); stopTimer(); render(); };
@@ -670,7 +683,7 @@ function rulesHtml(){
   <div class="card info"><b>Как пользоваться</b>Нажимай кружок подхода — он отметится и запустится таймер отдыха. В полях «кг × повт» записывай, что реально сделал: в следующий раз подставятся подсказки. «▶ видео» открывает демонстрацию, «⇄ заменить» — другое упражнение, если тренажёр занят.</div>`;
 }
 
-load().then(() => { seedHist(); render(); });
+load().then(() => { seedHist(); render(); syncBot(null); });
 // живой таймер тренировки
 setInterval(() => { const el = document.getElementById('elapsed'), st = state[current]; if (el && st && st.t0 && !st.t1) el.textContent = dur(Date.now() - st.t0); }, 20000);
 </script>
