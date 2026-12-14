@@ -163,11 +163,54 @@ const todayISO = () => new Date().toLocaleDateString('sv-SE', { timeZone: TZ });
 const ddmm = d => d.slice(8, 10) + '.' + d.slice(5, 7);
 const wday = d => ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][new Date(d + 'T12:00:00Z').getUTCDay()];
 function planInfo(s) {
-  const done = (s.planDone || []).filter(id => PLAN12.some(([, p]) => p === id));
-  const next = PLAN12.find(([, id]) => !done.includes(id));
+  const ds = doneIds(s), done = PLAN12.map(p => p[1]).filter(id => ds.has(id));
+  const next = PLAN12.find(([, id]) => !ds.has(id));
   let line = `📅 Сделано ${done.length} из ${PLAN12.length}.`;
-  if (next) line += ` Следующая — ${W[next[1]].t.split(' · ')[0]}.`;
+  const sg = suggestNext(s);
+  if (sg) line += `\n👉 Следующая: ${sg.text}.`;
   return { line, todayId: null, nextId: next ? next[1] : null };
+}
+/* ---------- Когда следующая тренировка: по датам и времени прошлых ---------- */
+const DAY = 86400000;
+function lp(ms) { // локальные части даты в TZ
+  const o = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  return { iso: `${o.year}-${o.month}-${o.day}`, h: +o.hour, m: +o.minute };
+}
+function localMs(iso, h, m) { // локальные дата+время → UTC ms
+  const guess = Date.parse(iso + 'T' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':00Z');
+  const p = lp(guess), off = Date.parse(p.iso + 'T' + String(p.h).padStart(2, '0') + ':' + String(p.m).padStart(2, '0') + ':00Z') - guess;
+  return guess - off;
+}
+const addDays = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * DAY).toISOString().slice(0, 10);
+const mondayOf = iso => { const d = new Date(iso + 'T12:00:00Z').getUTCDay(); return addDays(iso, -((d + 6) % 7)); };
+function doneIds(s) { return new Set([...(s.planDone || []), ...Object.keys(s.appSess || {})]); }
+function sessions(s) { // все тренировки с временем начала
+  const L = Object.entries(s.appSess || {}).filter(([, v]) => v && v.start).map(([id, v]) => ({ id, start: v.start }));
+  (s.botSess || []).forEach(x => { if (!L.some(y => y.id === x.id)) L.push(x); });
+  return L.sort((a, b) => a.start - b.start);
+}
+function suggestNext(s, now = Date.now()) {
+  const done = doneIds(s), next = PLAN12.find(([, id]) => !done.has(id));
+  if (!next) return null;
+  const L = sessions(s), today = lp(now).iso;
+  // обычное время: медиана начала прошлых тренировок, округлённая до 30 мин
+  let h = 19, m = 0;
+  if (L.length) { const mins = L.map(x => { const p = lp(x.start); return p.h * 60 + p.m; }).sort((a, b) => a - b); const md = Math.round(mins[Math.floor(mins.length / 2)] / 30) * 30; h = Math.floor(md / 60) % 24; m = md % 60; }
+  let day;
+  if (L.length) {
+    const last = lp(L[L.length - 1].start).iso;
+    day = addDays(last, 2); // один день отдыха между тренировками
+  } else day = today;
+  if (day < today) day = today;
+  if (day === today && localMs(today, h, m) - now < 90 * 60000) day = addDays(today, 1); // сегодня уже поздно
+  if (L.length && lp(L[L.length - 1].start).iso === day) day = addDays(day, 1);
+  // не больше 4 в неделю (пн–вс)
+  for (let k = 0; k < 3; k++) { const wk = mondayOf(day); const cnt = L.filter(x => mondayOf(lp(x.start).iso) === wk).length; if (cnt >= 4) day = addDays(wk, 7); else break; }
+  const hm = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  const when = day === today ? 'сегодня' : day === addDays(today, 1) ? 'завтра' : '';
+  return { id: next[1], day, hm, at: localMs(day, h, m),
+    text: `${W[next[1]].t.split(' · ')[0]} · ${W[next[1]].t.split(' · ').slice(1).join(' · ')} — ${when ? when + ', ' : ''}${wday(day)} ${ddmm(day)} около ${hm}`,
+    why: L.length ? `после прошлой (${wday(lp(L[L.length - 1].start).iso)} ${ddmm(lp(L[L.length - 1].start).iso)}) — день отдыха; время — как ты обычно ходишь` : 'истории пока нет — время по умолчанию' };
 }
 const HEALTH_URL = 'https://134-209-255-190.sslip.io/health';
 async function sleepHint(env) {
@@ -294,6 +337,16 @@ export default {
         webhook: r.url, pending: r.pending_update_count, last_error: r.last_error_message, last_error_date: r.last_error_date,
         wh_error: wh.ok ? undefined : wh }, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
+    if (url.pathname === '/api/sync') {
+      if (req.method === 'OPTIONS') return cors({});
+      if (req.method !== 'POST') return cors({ ok: false }, 405);
+      let body = {}; try { body = await req.json(); } catch {}
+      const user = await checkInitData(env, body.initData);
+      if (!user || !user.id) return cors({ ok: false, error: 'auth' }, 403);
+      const stub = env.CHAT.get(env.CHAT.idFromName(String(user.id)));
+      const r = await stub.fetch('https://do/sync', { method: 'POST', body: JSON.stringify({ chat: user.id, sessions: body.sessions, finished: body.finished }) });
+      return cors(await r.json());
+    }
     if (url.pathname === '/api/hint') {
       if (req.method === 'OPTIONS') return cors({});
       if (req.method !== 'POST') return cors({ ok: false }, 405);
@@ -325,19 +378,60 @@ export class ChatState {
   async save(s) { await this.ctx.storage.put('s', s); }
 
   async fetch(req) {
+    let path = ''; try { path = new URL(req.url).pathname; } catch {}
+    if (path === '/sync') return this.onSync(await req.json());
     const upd = await req.json();
     const s = await this.load();
     try {
       if (upd.callback_query) await this.onButton(s, upd.callback_query);
       else if (upd.message?.text) await this.onText(s, upd.message);
-    } finally { await this.save(s); }
+    } finally { await this.save(s); await this.arm(s); }
     return new Response('ok');
+  }
+
+  // Приложение прислало, какие тренировки сделаны и когда
+  async onSync(b) {
+    const s = await this.load();
+    if (!s.chat) s.chat = b.chat;
+    const m = {};
+    (b.sessions || []).forEach(x => { if (x && W[x.id]) m[x.id] = { start: x.start || null, end: x.end || null }; });
+    s.appSess = m;
+    const sg = suggestNext(s);
+    s.next = sg ? { id: sg.id, at: sg.at, day: sg.day } : null;
+    s.remindAt = null;
+    if (sg && s.reminded !== sg.day) { const rem = Math.max(localMs(sg.day, 9, 0), sg.at - 3 * 3600000); s.remindAt = rem > Date.now() ? rem : (sg.day === lp(Date.now()).iso ? Date.now() + 5000 : null); }
+    await this.arm(s);
+    if (b.finished && W[b.finished] && s.chat) {
+      const n = PLAN12.filter(([, id]) => doneIds(s).has(id)).length;
+      const se = m[b.finished] || {};
+      const t = `✅ <b>${esc(W[b.finished].t)}</b> — записал из приложения` + (se.start ? ` (${ddmm(lp(se.start).iso)}, ${String(lp(se.start).h).padStart(2, '0')}:${String(lp(se.start).m).padStart(2, '0')}` + (se.end ? `, ${dur(se.end - se.start)}` : '') + ')' : '') + `.\n📅 Сделано ${n} из ${PLAN12.length}.`
+        + (sg ? `\n\n👉 <b>Следующая:</b> ${esc(sg.text)}.\n<i>${esc(sg.why)}</i>\nНапомню в тот день.` : '\n\n🎉 Все тренировки плана сделаны!');
+      await tg(this.env, 'sendMessage', { chat_id: s.chat, text: t, parse_mode: 'HTML' });
+    }
+    await this.save(s);
+    return new Response(JSON.stringify({ ok: true, next: sg ? { text: sg.text, why: sg.why } : null }), { headers: { 'content-type': 'application/json' } });
+  }
+  // Один будильник на всё: таймер отдыха и напоминание о тренировке
+  async arm(s) {
+    const now = Date.now(), T = [s.cur && s.cur.restUntil, s.remindAt].filter(t => t && t > now - 1000);
+    if (T.length) await this.ctx.storage.setAlarm(Math.max(now + 500, Math.min(...T))); else await this.ctx.storage.deleteAlarm();
+  }
+  // Напоминание в день следующей тренировки
+  async remind(s) {
+    s.remindAt = null;
+    if (!s.chat || s.cur) return;
+    const sg = suggestNext(s);
+    if (!sg || sg.day !== lp(Date.now()).iso || s.reminded === sg.day) return;
+    s.reminded = sg.day;
+    await tg(this.env, 'sendMessage', { chat_id: s.chat, parse_mode: 'HTML',
+      text: `💪 Сегодня тренировка: <b>${esc(W[sg.id].t)}</b>, около ${sg.hm}.\nНе получается — ничего страшного, просто сделай её в следующий раз.`,
+      reply_markup: { inline_keyboard: [[{ text: '📱 Открыть в приложении', web_app: { url: APP + '?w=' + sg.id } }]] } });
   }
 
   /* ----- rendering ----- */
   menu(s) {
     const p = planInfo(s);
-    const done = new Set(s.planDone || []), rows = [], ids = Object.keys(W), focus = p.todayId || p.nextId;
+    const done = doneIds(s), rows = [], ids = Object.keys(W), focus = p.todayId || p.nextId;
     if (focus) rows.push([{ text: (p.todayId ? '👉 Сегодня: ' : '⏭ Следующая: ') + W[focus].t, callback_data: 'w:' + focus }]);
     for (let i = 0; i < ids.length; i += 3) rows.push(ids.slice(i, i + 3).map(id => ({ text: (done.has(id) ? '✅ ' : '') + '№' + id.slice(1), callback_data: 'w:' + id })));
     rows.push([{ text: '📱 Приложение', web_app: { url: APP } }]);
@@ -500,7 +594,7 @@ export class ChatState {
       const isLastEx = c.i + 1 >= w.ex.length;
       if (e[4] > 0 && !(last && isLastEx)) {
         c.restUntil = Date.now() + e[4] * 1000;
-        await this.ctx.storage.setAlarm(c.restUntil);
+        await this.arm(s);
         return this.edit(s, this.card(s));
       }
       if (isPre(e[0])) {
@@ -534,7 +628,7 @@ export class ChatState {
 
   async stopRest(s) {
     if (s.cur) s.cur.restUntil = null;
-    await this.ctx.storage.deleteAlarm();
+    await this.arm(s);
   }
 
   async advanceAfterRest(s, fromAlarm) {
@@ -552,12 +646,14 @@ export class ChatState {
   }
 
   async alarm() {
-    const s = await this.load();
-    if (s.cur && s.cur.restUntil) {
-      s.cur.restUntil = null;
-      await this.advanceAfterRest(s, true);
-      await this.save(s);
-    }
+    const s = await this.load(), now = Date.now();
+    try {
+      if (s.cur && s.cur.restUntil && s.cur.restUntil <= now + 1000) {
+        s.cur.restUntil = null;
+        await this.advanceAfterRest(s, true);
+      }
+      if (s.remindAt && s.remindAt <= now + 1000) await this.remind(s);
+    } finally { await this.save(s); await this.arm(s); }
   }
 
   saveHist(s) {
@@ -591,7 +687,9 @@ export class ChatState {
     if (!stopped) {
       t += `\n\n<b>Кардио:</b> ${esc(w.cardio)}`; s.done[c.w] = new Date().toLocaleDateString('ru-RU', { timeZone: TZ });
       s.planDone = s.planDone || []; if (PLAN12.some(([, id]) => id === c.w) && !s.planDone.includes(c.w)) s.planDone.push(c.w);
-      const n = s.planDone.filter(id => PLAN12.some(([, p]) => p === id)).length;
+      const n = PLAN12.filter(([, id]) => doneIds(s).has(id)).length;
+      s.botSess = s.botSess || []; if (!s.botSess.some(x => x.id === c.w)) s.botSess.push({ id: c.w, start: c.started });
+      { const sg = suggestNext(s); s.remindAt = sg ? Math.max(localMs(sg.day, 9, 0), sg.at - 3 * 3600000) : null; }
       t += n >= PLAN12.length ? '\n\n🎉 <b>Все тренировки плана сделаны!</b> Отдыхай — и удачи с жимом жены.' : `\n\n📅 <b>Сделано ${n} из ${PLAN12.length}</b>`;
     }
     s.cur = null;
