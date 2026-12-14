@@ -142,32 +142,32 @@ const MEAS_HELP = 'Сантиметровой лентой, до разминк�
 const isPre = name => /^(🔥|📏)/.test(name);
 
 // Сон из health-digest (@healthdigestpasha_bot): GET /health с токеном отдаёт сон прошлой ночи
-// План тренировок до новогоднего отдыха (№3 и №4 пропущены — план сжат до 10)
-const PLAN12 = [["2026-12-08", "p1"], ["2026-12-09", "p2"], ["2026-12-15", "p5"], ["2026-12-16", "p6"], ["2026-12-18", "p7"], ["2026-12-19", "p8"], ["2026-12-21", "p9"], ["2026-12-22", "p10"], ["2026-12-23", "p11"], ["2026-12-27", "p12"]];
+// План: 12 тренировок по порядку, без привязки к датам
+const PLAN12 = [["", "p1"], ["", "p2"], ["", "p3"], ["", "p4"], ["", "p5"], ["", "p6"], ["", "p7"], ["", "p8"], ["", "p9"], ["", "p10"], ["", "p11"], ["", "p12"]];
 // Задача каждой из 12 тренировок (по дате плана)
 const GOALS12 = [
   "Знакомство со штангой: присед — начни с 50 кг и прибавляй по 5, пока 6–8 повторов идут чисто.",
   "Жим лёжа: найди рабочий вес на 5×5 с 1–2 повторами в запасе (ориентир 60–65 кг).",
-  "Присед +5 кг к прошлому разу (08.12), если все подходы были чистыми. Сегодня 5–6 повторов.",
-  "Жим лёжа +2,5 кг к прошлому разу (09.12). Ориентир 65–70 × 5.",
-  "Румынская тяга со штангой — первый раз: начни с 50–60 кг, спина ровная, тянется задняя поверхность. Ягодичный мост — новый: подбери вес на 10–12.",
-  "Жим на объём 4×8 с паузой на груди — первый раз: ориентир 52,5–55 × 8. Замерь талию.",
-  "Последняя тяжёлая для ног: присед +5 кг к 15-му числу.",
+  "Румынская тяга со штангой: 60 кг, ищи натяжение задней поверхности, спина ровная.",
+  "Жим на объём 4×8 с паузой на груди. Замерь талию.",
+  "Присед +5 кг к прошлому разу, если все подходы были чистыми. Сегодня 5–6 повторов.",
+  "Жим лёжа +2,5 кг к прошлому разу. Ориентир 65–70 × 5.",
+  "Румынская +5 кг. Ягодичный мост — новый: подбери вес на 10–12.",
+  "Жим на объём +2,5 кг, ориентир 55–57,5 × 8. Замерь талию.",
+  "Последняя тяжёлая для ног: присед +5 кг к прошлой силовой (№5).",
   "Пиковый жим: 3×3 с самым тяжёлым чистым весом (ориентир 75–80). Остальное сегодня — легко.",
-  "Лёгкая: на 1 подход меньше, веса −10%, без отказа. Задача — восстановиться к 26-му.",
-  "Последняя перед отдыхом — легко и в удовольствие. Замерь талию и сравни с 08.12."
+  "Лёгкая: на 1 подход меньше, веса −10%, без отказа. Задача — восстановиться к жиму жены.",
+  "Последняя перед отдыхом — легко и в удовольствие. Замерь талию и сравни с первым замером."
   ];
 const todayISO = () => new Date().toLocaleDateString('sv-SE', { timeZone: TZ });
 const ddmm = d => d.slice(8, 10) + '.' + d.slice(5, 7);
 const wday = d => ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][new Date(d + 'T12:00:00Z').getUTCDay()];
 function planInfo(s) {
-  const t = todayISO(), done = (s.planDone || []).filter(id => PLAN12.some(([, p]) => p === id));
-  const k = PLAN12.findIndex(([d]) => d === t);
-  const next = PLAN12.find(([d, id]) => d >= t && !done.includes(id)) || PLAN12.find(([, id]) => !done.includes(id));
+  const done = (s.planDone || []).filter(id => PLAN12.some(([, p]) => p === id));
+  const next = PLAN12.find(([, id]) => !done.includes(id));
   let line = `📅 Сделано ${done.length} из ${PLAN12.length}.`;
-  if (k >= 0) line += ` Сегодня по плану ${W[PLAN12[k][1]].t.split(' · ')[0]}.`;
-  else if (next) line += ` Следующая — ${W[next[1]].t.split(' · ')[0]} (по плану ${wday(next[0])} ${ddmm(next[0])}).`;
-  return { line, todayId: k >= 0 ? PLAN12[k][1] : null, nextId: next ? next[1] : null };
+  if (next) line += ` Следующая — ${W[next[1]].t.split(' · ')[0]}.`;
+  return { line, todayId: null, nextId: next ? next[1] : null };
 }
 const HEALTH_URL = 'https://134-209-255-190.sslip.io/health';
 async function sleepHint(env) {
@@ -339,8 +339,7 @@ export class ChatState {
     const p = planInfo(s);
     const done = new Set(s.planDone || []), rows = [], ids = Object.keys(W), focus = p.todayId || p.nextId;
     if (focus) rows.push([{ text: (p.todayId ? '👉 Сегодня: ' : '⏭ Следующая: ') + W[focus].t, callback_data: 'w:' + focus }]);
-    const dt = Object.fromEntries(PLAN12.map(([d, id]) => [id, d.slice(8) + '.' + d.slice(5, 7)]));
-    for (let i = 0; i < ids.length; i += 3) rows.push(ids.slice(i, i + 3).map(id => ({ text: (done.has(id) ? '✅ ' : '') + '№' + id.slice(1) + (dt[id] ? ' · ' + dt[id] : ''), callback_data: 'w:' + id })));
+    for (let i = 0; i < ids.length; i += 3) rows.push(ids.slice(i, i + 3).map(id => ({ text: (done.has(id) ? '✅ ' : '') + '№' + id.slice(1), callback_data: 'w:' + id })));
     rows.push([{ text: '📱 Приложение', web_app: { url: APP } }]);
     return { text: '<b>Выбери тренировку</b>\n' + p.line + '\nВес и повторы подхода меняй кнопками ± или напиши «34 8». Для планки — секунды: «30».', reply_markup: { inline_keyboard: rows } };
   }
@@ -471,7 +470,7 @@ export class ChatState {
       await this.stopRest(s);
       let mode = null, sleepNote = '';
       { const k = PLAN12.findIndex(([, pid]) => pid === id);
-        if (k >= 0) sleepNote = `📅 <b>${W[id].t.split(' · ')[0]} · ${k + 1}-я из ${PLAN12.length}</b> · ${wday(PLAN12[k][0])} ${ddmm(PLAN12[k][0])}` + (GOALS12[k] ? '\n🎯 ' + GOALS12[k] : '') + (sleepNote ? '\n' + sleepNote : ''); }
+        if (k >= 0) sleepNote = `📅 <b>${W[id].t.split(' · ')[0]} · ${k + 1}-я из ${PLAN12.length}</b>` + (GOALS12[k] ? '\n🎯 ' + GOALS12[k] : '') + (sleepNote ? '\n' + sleepNote : ''); }
       s.cur = { w: id, i: 0, sets: {}, fact: {}, log: {}, cv: {}, msg: null, restUntil: null, started: Date.now(), mode };
       return this.send(s, this.card(s, `🏋️ <b>${esc(W[id].t)}</b>${sleepNote ? '\n' + sleepNote : ''}\nНачинаем с ${W[id].ex[0][0].startsWith('📏') ? 'замеров' : 'разминки'}.`));
     }
